@@ -1,0 +1,8 @@
+@extends('layouts.app')
+@section('title','Template Sertifikat')
+@section('content')
+<div class="pagehead"><div><div class="eyebrow">KONFIGURASI TEMPLATE</div><h1>Template Sertifikat</h1><p>Format modern institusional dua halaman: sertifikat utama dan lampiran nilai.</p></div><a class="button" href="{{ route('certificates.create') }}">Buat draft</a></div>
+<section class="panel"><div class="panelhead"><h2>Template aktif</h2><span class="status">Modern institusional</span></div><div class="panelbody"><div class="meta-grid"><div class="meta-item"><span>Dokumen</span><b>2 halaman</b></div><div class="meta-item"><span>Halaman 1</span><b>Sertifikat magang</b></div><div class="meta-item"><span>Halaman 2</span><b>Nilai evaluasi</b></div><div class="meta-item"><span>QR code</span><b>Verifikasi publik</b></div><div class="meta-item"><span>Tanda tangan</span><b>Canvas, diisi saat penerbitan</b></div><div class="meta-item"><span>Nomor</span><b>Konfigurabel</b></div></div></div></section>
+<section class="panel"><div class="panelhead"><h2>Identitas instansi</h2></div><div class="panelbody"><p>Pilihan identitas disiapkan agar format dapat diajukan ke pembimbing tanpa mengunci satu redaksi.</p><div class="meta-grid">@foreach($identities as $identity)<div class="meta-item"><span>Opsi {{ $loop->iteration }}</span><b>{{ $identity }}</b></div>@endforeach</div></div></section>
+<section class="panel"><div class="panelhead"><h2>Struktur lampiran evaluasi</h2></div><div class="panelbody"><p>Komponen evaluasi, nilai, predikat, nilai akhir, nama evaluator, dan NIP evaluator disimpan pada data sertifikat dan dirender di halaman kedua PDF.</p></div></section>
+@endsection

@@ -1,0 +1,3 @@
+@extends('layouts.app')
+@section('title',$title)
+@section('content')<div class="pagehead"><div><div class="eyebrow">KONFIGURASI LAYANAN</div><h1>{{ $title }}</h1></div></div><section class="panel"><div class="statebox"><div class="stateicon">!</div><h2>Layanan belum tersedia</h2><p>Menunggu konfirmasi SOP, template resmi, penomoran, kewenangan penandatangan, dan integrasi TTE.</p><p>Tidak ada persetujuan, tanda tangan, atau dokumen final yang disimulasikan.</p><button disabled>Generate PDF</button> <button disabled>Ajukan TTE</button> <button disabled>Terbitkan</button></div></section>@endsection

@@ -1,0 +1,1 @@
+@if(session('success'))<div class="alert success-note" role="status">{{ session('success') }}</div>@endif @if($errors->any())<div class="alert error" role="alert"><b>Periksa kembali isian Anda.</b><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif

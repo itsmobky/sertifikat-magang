@@ -1,0 +1,2 @@
+@extends('layouts.public')
+@section('content')<section class="statebox"><div class="eyebrow">419</div><h1>Sesi berakhir</h1><p>Muat ulang halaman dan masuk kembali sebelum melanjutkan.</p><a class="button" href="/">Kembali ke portal</a></section>@endsection

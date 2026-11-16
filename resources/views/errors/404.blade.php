@@ -1,0 +1,2 @@
+@extends('layouts.public')
+@section('content')<section class="statebox"><div class="eyebrow">404</div><h1>Halaman tidak ditemukan</h1><p>Alamat tidak tersedia atau data tidak ditemukan.</p><a class="button" href="/">Kembali ke portal</a></section>@endsection

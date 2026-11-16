@@ -1,0 +1,2 @@
+@extends('layouts.public')
+@section('content')<section class="statebox"><div class="eyebrow">503</div><h1>Layanan sementara tidak tersedia</h1><p>Silakan coba kembali setelah pemeliharaan selesai.</p><a class="button" href="/">Kembali ke portal</a></section>@endsection

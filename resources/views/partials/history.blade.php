@@ -1,0 +1,1 @@
+<div class="timeline-v2">@forelse($history as $event)<div class="event"><b>{{ $event->action }}</b><p>{{ $event->description }}</p><time>{{ $event->created_at->format('d M Y H:i') }} · {{ $event->user?->name ?? 'Sistem' }}</time></div>@empty<p>Belum ada riwayat aktivitas yang tercatat.</p>@endforelse</div>
