@@ -1,0 +1,2 @@
+@extends('layouts.public')
+@section('content')<section class="statebox"><div class="eyebrow">403</div><h1>Akses ditolak</h1><p>Akun Anda tidak memiliki akses ke halaman ini.</p><a class="button" href="/">Kembali ke portal</a></section>@endsection

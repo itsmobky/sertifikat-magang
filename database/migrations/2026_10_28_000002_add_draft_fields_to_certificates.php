@@ -1,0 +1,5 @@
+<?php
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+return new class extends Migration { public function up(): void { Schema::table('certificates', function(Blueprint $t){ $t->date('document_date')->nullable(); $t->string('participant_name')->nullable(); $t->string('participant_student_id')->nullable(); $t->string('participant_institution')->nullable(); $t->string('participant_major')->nullable(); $t->string('participant_unit')->nullable(); $t->date('participant_start_date')->nullable(); $t->date('participant_end_date')->nullable(); $t->string('signatory_name')->nullable(); $t->string('signatory_title')->nullable(); }); } public function down(): void { Schema::table('certificates', function(Blueprint $t){ foreach(['document_date','participant_name','participant_student_id','participant_institution','participant_major','participant_unit','participant_start_date','participant_end_date','signatory_name','signatory_title'] as $c) $t->dropColumn($c); }); } };

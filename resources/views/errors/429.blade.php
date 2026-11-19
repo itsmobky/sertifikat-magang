@@ -1,0 +1,2 @@
+@extends('layouts.public')
+@section('content')<section class="statebox"><div class="eyebrow">429</div><h1>Terlalu banyak permintaan</h1><p>Tunggu sebentar sebelum mencoba kembali.</p><a class="button" href="/">Kembali ke portal</a></section>@endsection

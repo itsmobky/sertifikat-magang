@@ -1,0 +1,1 @@
+<div class="pagination"><span>{{ $items->total() }} data · Halaman {{ $items->currentPage() }}</span>@if($items->previousPageUrl())<a href="{{ $items->previousPageUrl() }}">← Sebelumnya</a>@endif @if($items->nextPageUrl())<a href="{{ $items->nextPageUrl() }}">Berikutnya →</a>@endif</div>
