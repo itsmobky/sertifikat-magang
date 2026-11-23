@@ -64,7 +64,7 @@ body{font-family:'Crimson Text',Georgia,serif;color:#1f2937}
  */
 
 /* ===== Halaman 1: sertifikat ===== */
-.desc{position:absolute;top:65%;left:20%;right:16%;text-align:center;font-size:10pt;line-height:1.05}
+.desc{position:absolute;top:66%;left:20%;right:16%;text-align:center;font-size: 16px;line-height:1.05}
 .desc b{font-weight:bold;color:#0f172a}
 .sign{position:absolute;left:66%;top:75%;width:24%;text-align:center;font-size:12.5pt;line-height:1}
 .sign .barcode-reserved{height:16mm;margin:1.5mm 0 1mm}
@@ -81,7 +81,7 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
 .h2sign{position:absolute;right:11%;top:68%;width:26%;text-align:center;font-size:12.5pt;line-height:1}
 .h2sign .role{margin-bottom:10mm}
 .h2sign .nm{font-weight:bold;text-decoration:underline;color:#0f172a}
-.official-number{position:absolute;top:35%;left:20%;right:20%;text-align:center;font-size:11pt}
+.official-number{position:absolute;top:37%;left:20%;right:20%;text-align:center;font-size:11pt}
 .official-biodata{position:absolute;top:21%;left:18%;width:70%;font-size:9pt;line-height:1}
 .official-group,.official-indicators{position:absolute;border-collapse:collapse;font-size:9pt;line-height:.9}
 .official-group th,.official-group td,.official-indicators th,.official-indicators td{border:1px solid #9aa7b8;padding:1mm 1.5mm}
@@ -90,10 +90,15 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
 .official-final{position:absolute;top:58%;left:18%;width:70%;text-align:center;font-size:10pt;line-height:1}
 .official-indicators{top:65%;left:18%;width:70%;font-size:8pt}
 .official-evaluator{position:absolute;top:86%;left:18%;width:70%;font-size:8pt}
-.identity-rows{position:absolute;top:44%;left:24%;width:56%;border-collapse:collapse;font-size:11pt;line-height:1}
+.identity-rows{position:absolute;top:43%;left:23%;width:64%;border-collapse:collapse;font-size: 18px;line-height:1}
 .identity-rows td{padding:0 0 1mm;vertical-align:top}
-.identity-rows .label{width:38%}
+.identity-rows .label{width:32%}
 .identity-rows .separator{width:3%}
+.contacts{position:absolute;top:79%;left:22%;width:42%;font-family:DejaVu Sans,sans-serif;font-size:7.5pt;line-height:1.1}
+.contacts table{width:100%;border-collapse:collapse}
+.contacts td{vertical-align:top;padding:0 0 1.5mm}
+.contacts .icon{width:5mm;padding-right:1.5mm}
+.contacts img{width:3.5mm;height:3.5mm}
 </style>
 </head>
 <body>
@@ -116,6 +121,12 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
             Dinas Komunikasi, Informatika dan Statistik Kota Banjarmasin,
             periode <b>{{ $period }}</b> dengan predikat <b>{{ $certificate->evaluation_predicate ?? '-' }}</b>.
         </div>
+
+        <div class="contacts"><table>
+            <tr><td class="icon"><img src="{{ $embedImage(public_path('assets/certificates/contact-location.png')) }}" alt="contact-location.png"></td><td>Jalan RE. Martadinata No. 1 Gedung B Lantai Dasar Banjarmasin Kode Pos 70111</td></tr>
+            <tr><td class="icon"><img src="{{ $embedImage(public_path('assets/certificates/contact-globe.png')) }}" alt="contact-globe.png"></td><td>diskominfotik.banjarmasinkota.go.id</td></tr>
+            <tr><td class="icon"><img src="{{ $embedImage(public_path('assets/certificates/contact-envelope.png')) }}" alt="contact-envelope.png"></td><td>diskominfotik@banjarmasin.go.id</td></tr>
+        </table></div>
 
         <div class="sign">
             <div class="role">Banjarmasin, {{ $fmt($certificate->document_date) }}<br>{{ $signatory['title'] }}</div>

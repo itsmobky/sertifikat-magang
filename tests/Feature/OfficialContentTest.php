@@ -47,6 +47,8 @@ class OfficialContentTest extends TestCase
         $this->assertStringContainsString('Komponen arsip',$html);
         $this->assertStringNotContainsString('Perancangan dan Pengelolaan Basis Data',$html);
         $this->assertSame('Baik',Evaluation::legacyPredicate(82));
+        $this->assertStringContainsString('Jalan RE. Martadinata No. 1 Gedung B Lantai Dasar Banjarmasin Kode Pos 70111', $html);
+        $this->assertStringContainsString('contact-location.png', $html);
         $this->assertSame($before,$c->fresh()->getAttributes());
     }
 
@@ -78,6 +80,19 @@ class OfficialContentTest extends TestCase
         $pdf->setBasePath(public_path()); $pdf->loadHtml($html,'UTF-8'); $pdf->setPaper('A4','landscape'); $pdf->render();
         $this->assertSame(2,$pdf->getCanvas()->get_page_count());
         if ($path=getenv('OFFICIAL_PDF_ARTIFACT')) file_put_contents($path,$pdf->output());
+        foreach (['font-size: 18px', 'font-size: 16px', 'diskominfotik.banjarmasinkota.go.id', 'diskominfotik@banjarmasin.go.id', 'contact-globe.png', 'contact-envelope.png'] as $text) $this->assertStringContainsString($text, $html);
+        // In-memory stress fixture: never change the issued participant snapshot.
+        $long = clone $c;
+        $long->participant_name = 'Muhammad Abdurrahman Pratama Wiranegara Putra Banjarmasin';
+        $long->participant_institution = 'Universitas Negeri Fiktif Kalimantan Selatan Fakultas Teknologi Informasi';
+        $long->participant_major = 'Teknik Informatika dan Rekayasa Perangkat Lunak Terapan';
+        $long->participant_birth_place = 'Kabupaten Hulu Sungai Selatan';
+        $longPdf = new \Dompdf\Dompdf(['isRemoteEnabled'=>false,'chroot'=>public_path()]);
+        $longPdf->setBasePath(public_path());
+        $longPdf->loadHtml(view('certificates.pdf',['certificate'=>$long])->render(), 'UTF-8');
+        $longPdf->setPaper('A4','landscape'); $longPdf->render();
+        $this->assertSame(2, $longPdf->getCanvas()->get_page_count());
+        if ($path=getenv('LONG_PDF_ARTIFACT')) file_put_contents($path,$longPdf->output());
         $other=$c->replicate(['number','reference_code','access_token']); $other->status='Disetujui'; $other->reference_code='DUPLICATE-FIXTURE'; $other->save();
         $this->post(route('certificates.issue',$other),$sign+['number'=>$c->number])->assertSessionHasErrors('number');
         $this->assertSame('Disetujui',$other->fresh()->status);
