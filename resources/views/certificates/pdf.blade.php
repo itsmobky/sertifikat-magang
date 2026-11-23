@@ -64,7 +64,9 @@ body{font-family:'Crimson Text',Georgia,serif;color:#1f2937}
  */
 
 /* ===== Halaman 1: sertifikat ===== */
-.desc{position:absolute;top:66%;left:20%;right:16%;text-align:center;font-size: 16px;line-height:1.05}
+.declaration{position:absolute;top:39%;left:20%;width:68%;text-align:center;font-size:14px;line-height:1;color:#1f2937}
+.participant-content{position:absolute;top:43%;left:20%;width:67%}
+.desc{margin-top:1mm;text-align:center;font-size: 16px;line-height:1.05}
 .desc b{font-weight:bold;color:#0f172a}
 .sign{position:absolute;left:66%;top:75%;width:24%;text-align:center;font-size:12.5pt;line-height:1}
 .sign .barcode-reserved{height:16mm;margin:1.5mm 0 1mm}
@@ -90,8 +92,8 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
 .official-final{position:absolute;top:58%;left:18%;width:70%;text-align:center;font-size:10pt;line-height:1}
 .official-indicators{top:65%;left:18%;width:70%;font-size:8pt}
 .official-evaluator{position:absolute;top:86%;left:18%;width:70%;font-size:8pt}
-.identity-rows{position:absolute;top:43%;left:23%;width:64%;border-collapse:collapse;font-size: 18px;line-height:1}
-.identity-rows td{padding:0 0 1mm;vertical-align:top}
+.identity-rows{margin-left:4.4776%;width:95.5224%;border-collapse:collapse;font-size: 18px;line-height:1}
+.identity-rows td{padding:0;vertical-align:top}
 .identity-rows .label{width:32%}
 .identity-rows .separator{width:3%}
 .contacts{position:absolute;top:79%;left:22%;width:42%;font-family:DejaVu Sans,sans-serif;font-size:7.5pt;line-height:1.1}
@@ -109,6 +111,8 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
     <div class="content">
 
         @if($official)<!-- Identitas instansi sudah tercetak pada latar asli; jangan ditimpa. --><div class="official-number">Nomor: {{ $certificate->number ?: '(diisi manual saat penerbitan)' }}</div>@endif
+        <div class="declaration">Kepala Dinas Komunikasi, Informatika dan Statistik Kota Banjarmasin. Dengan ini menerangkan bahwa</div>
+        <div class="participant-content">
         <table class="identity-rows">
             <tr><td class="label">Nama</td><td class="separator">:</td><td><b>{{ $certificate->participant_name }}</b></td></tr>
             <tr><td class="label">NIS/NIM/NPM</td><td class="separator">:</td><td>{{ $certificate->participant_student_id }}</td></tr>
@@ -122,6 +126,7 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
             periode <b>{{ $period }}</b> dengan predikat <b>{{ $certificate->evaluation_predicate ?? '-' }}</b>.
         </div>
 
+        </div>
         <div class="contacts"><table>
             <tr><td class="icon"><img src="{{ $embedImage(public_path('assets/certificates/contact-location.png')) }}" alt="contact-location.png"></td><td>Jalan RE. Martadinata No. 1 Gedung B Lantai Dasar Banjarmasin Kode Pos 70111</td></tr>
             <tr><td class="icon"><img src="{{ $embedImage(public_path('assets/certificates/contact-globe.png')) }}" alt="contact-globe.png"></td><td>diskominfotik.banjarmasinkota.go.id</td></tr>

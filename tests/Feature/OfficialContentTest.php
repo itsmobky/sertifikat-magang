@@ -75,6 +75,8 @@ class OfficialContentTest extends TestCase
         foreach (['PRESTASI (MUTU HASIL KERJA)','ETOS KERJA','Kwalifikasi','31–64','5 Maret 2026','2 Maret 2005','800/FIKTIF/III/2026'] as $text) $this->assertStringContainsString($text,$html);
         foreach (['CERT-DEMO','BUKAN TTE RESMI','Verifikasi:','localhost','DEMO'] as $text) $this->assertStringNotContainsString($text,$html);
         $dom = new \DOMDocument(); @$dom->loadHTML($html); $xpath = new \DOMXPath($dom);
+        $this->assertStringContainsString('Kepala Dinas Komunikasi, Informatika dan Statistik Kota Banjarmasin. Dengan ini menerangkan bahwa', $html);
+        $this->assertSame(1, $xpath->query('//div[@class="participant-content"]/table[@class="identity-rows"]/following-sibling::div[@class="desc"]')->length);
         $this->assertSame(5, $xpath->query('//table[@class="identity-rows"]//tr')->length);
         $pdf=new \Dompdf\Dompdf(['isRemoteEnabled'=>false,'chroot'=>public_path()]);
         $pdf->setBasePath(public_path()); $pdf->loadHtml($html,'UTF-8'); $pdf->setPaper('A4','landscape'); $pdf->render();
