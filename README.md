@@ -7,6 +7,23 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Pembaruan sertifikat resmi (konten, tetap DEMO)
+
+Data peserta diketik manual, termasuk NIS/NIM/NPM, tempat/tanggal lahir, sekolah/universitas, jurusan dan penempatan. Nomor resmi diketik saat penerbitan dan unik secara global (termasuk sertifikat dicabut); aplikasi tidak mengambil nomor otomatis. Nama/jabatan dan NIP penandatangan diisi saat penerbitan. Ini **DEMO / BUKAN TTE RESMI**, bukan integrasi tanda tangan elektronik resmi. Area QR sengaja kosong.
+
+Penilaian baru memakai lima komponen Prestasi dan lima komponen Etos Kerja. Hanya angka diisi petugas; server menetapkan nama/kelompok, predikat, rata-rata kelompok dan nilai akhir. Angka input maksimal dua desimal; rata-rata masing-masing kelompok dibulatkan dua desimal (half-up), lalu nilai akhir adalah rata-rata kedua hasil tersebut, dibulatkan dua desimal. Predikat memakai ambang kontinu `<30`, `<51`, `<65`, `<80`, selebihnya Baik Sekali. Jadi 50,99 adalah Kurang; 51 adalah Cukup. Tabel indikator informatif tetap mencetak **31–64** sesuai dokumen rujukan yang disetujui, tetapi perhitungan Cukup dimulai **51**, bukan 31.
+
+### Instalasi pembaruan untuk mitra
+
+1. Cadangkan database dan `storage/app` secara privat; jangan commit `.env`, cadangan, unggahan atau data peserta. Simpan `APP_KEY` yang sudah digunakan.
+2. Pastikan working tree bersih, lalu `git pull --ff-only origin main`.
+3. Jalankan `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`.
+4. Jalankan `php artisan migrate --force`, lalu `php artisan optimize:clear`. **Jangan** menjalankan `migrate:fresh`, reset database, atau seeder pada data mitra.
+5. Migrasi `2026_11_24_000001_add_certificate_content_version` hanya menambahkan kolom versi, default 1 untuk arsip lama; tidak menulis ulang nomor, nilai, identitas atau tanda tangan lama. Draft baru versi 2. Draft lama beralih ke sepuluh komponen hanya saat nilai disimpan ulang; tinjau dan isi seluruh komponen. Arsip terbit lama tetap memakai lampiran/rubrik lama.
+6. Periksa formulir peserta, simpan sepuluh nilai, ajukan/setujui, isi nomor unik dan pejabat secara manual, lalu unduh PDF dua halaman. Latar, ukuran A4 lanskap dan ruang tanda tangan asli dipertahankan.
+
+Pengujian pengembang: `php artisan test --compact` (SQLite in-memory lewat phpunit.xml; tidak mengubah data mitra). Opsional `OFFICIAL_PDF_ARTIFACT=/path/fixture.pdf` untuk menyimpan hasil PDF fixture fiktif dari `OfficialContentTest`. Pemutakhiran database mitra harus dilakukan dengan cadangan dan perintah migrasi di atas, bukan menyalin database pengembang.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

@@ -5,8 +5,9 @@
 |--------------------------------------------------------------------------
 */
 $issued = $certificate->status === 'Terbit';
+$official = ($certificate->content_version ?? 1) >= 2;
 $items  = \App\Support\Evaluation::normalizeItems($certificate->evaluation_items);
-$pred   = \App\Support\Evaluation::predicate(...);
+$pred = $official ? \App\Support\Evaluation::predicate(...) : \App\Support\Evaluation::legacyPredicate(...);
 
 $fmt = function ($d) {
     return $d ? $d->locale('id')->translatedFormat('d F Y') : '-';
@@ -150,6 +151,16 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
 .h2sign .role{margin-bottom:10mm}
 .h2sign .nm{font-weight:bold;text-decoration:underline;color:#0f172a}
 .footer{position:absolute;left:35%;right:8%;bottom:6%;font-size:8.5pt;line-height:1.1;color:#6b7280}
+.official-number{position:absolute;top:35%;left:20%;right:20%;text-align:center;font-size:11pt}
+.official-biodata{position:absolute;top:21%;left:18%;width:70%;font-size:9pt;line-height:1}
+.official-group,.official-indicators{position:absolute;border-collapse:collapse;font-size:9pt;line-height:.9}
+.official-group th,.official-group td,.official-indicators th,.official-indicators td{border:1px solid #9aa7b8;padding:1mm 1.5mm}
+.official-group th,.official-indicators th{background:#edf3f8;color:#075B9F}
+.official-group{top:28%;width:34%}.prestasi{left:18%}.etos{left:54%}
+.official-final{position:absolute;top:58%;left:18%;width:70%;text-align:center;font-size:10pt;line-height:1}
+.official-indicators{top:65%;left:18%;width:70%;font-size:8pt}
+.official-evaluator{position:absolute;top:86%;left:18%;width:70%;font-size:8pt}
+.qr-reserved{position:absolute;left:20%;top:78%;width:18mm;height:18mm}
 </style>
 </head>
 <body>
@@ -159,9 +170,18 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
     <img class="template-bg" src="{{ $bg1 }}">
     <div class="content">
 
+        @if($official)<!-- Identitas instansi sudah tercetak pada latar asli; jangan ditimpa. --><div class="official-number">Nomor: {{ $certificate->number ?: '(diisi manual saat penerbitan)' }}</div>@endif
         <div class="name" style="font-size:{{ $nameSize }}pt">{{ $certificate->participant_name }}</div>
 
-        <div class="desc">
+        <div class="desc" @if($official) style="top:59%;font-size:10pt" @endif>
+        @if($official)
+            Diberikan kepada peserta dengan NIS/NIM/NPM <b>{{ $certificate->participant_student_id }}</b>,
+            lahir di <b>{{ $certificate->participant_birth_place ?: '-' }}, {{ $fmtShort($certificate->participant_birth_date) }}</b>,
+            Sekolah/Universitas <b>{{ $certificate->participant_institution }}</b>, Jurusan/Prodi <b>{{ $certificate->participant_major }}</b>,
+            yang telah menyelesaikan Praktik Kerja Lapangan (PKL)/Magang pada <b>{{ $certificate->participant_unit }}</b>,
+            Dinas Komunikasi, Informatika dan Statistik Kota Banjarmasin,
+            periode <b>{{ $period }}</b> dengan predikat <b>{{ $certificate->evaluation_predicate ?? '-' }}</b>.
+        @else
             No. Peserta <b>{{ $certificate->participant_student_id }}</b>,
             Program Studi <b>{{ $certificate->participant_major }}</b>
             dari <b>{{ $certificate->participant_institution }}</b>
@@ -170,8 +190,10 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
             selama periode <b>{{ $period }}</b>.
             Kami mengucapkan terima kasih atas kontribusi yang telah diberikan dan berharap
             pengalaman ini dapat bermanfaat untuk pengembangan karier di masa depan.
+        @endif
         </div>
 
+        <div class="qr-reserved"></div>
         <div class="sign">
             <div class="role">Banjarmasin, {{ $fmt($certificate->document_date) }}<br>{{ $signatory['title'] }}</div>
             <div class="img">@if($signatureImage)<img src="{{ $signatureImage }}">@endif</div>
@@ -192,6 +214,9 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
         <div class="h2title">LAMPIRAN NILAI EVALUASI MAGANG</div>
         <div class="h2sub">Lampiran sertifikat nomor {{ $certificate->number ?: '(akan diisi saat penerbitan)' }} a.n. {{ $certificate->participant_name }}</div>
 
+        @if($official)
+        @include('certificates.official-tables')
+        @else
         <table class="nilai">
             <thead>
                 <tr>
@@ -225,6 +250,7 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
             <div>@if($certificate->evaluation_supervisor_nip)NIP. {{ $certificate->evaluation_supervisor_nip }}@endif</div>
         </div>
 
+        @endif
         <div class="footer">{{ $certificate->reference_code }} · Lampiran Penilaian · Verifikasi: {{ rtrim(config('app.url'), '/') }}/verifikasi/t/{{ $certificate->access_token }}</div>
 
     </div>

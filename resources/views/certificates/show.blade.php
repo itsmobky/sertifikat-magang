@@ -3,17 +3,18 @@
 @section('content')
 
 @if(in_array($certificate->status, ['Draft','Diajukan','Disetujui'], true))
-@php $evalItems = \App\Support\Evaluation::normalizeItems($certificate->evaluation_items); @endphp
-<div class="alert info"><b>NILAI EVALUASI</b><p>Isi nilai tiap komponen (0–100). Nilai akhir & predikat dihitung otomatis dari rata-rata komponen. Wajib lengkap sebelum penerbitan.</p></div>
+@php $evalItems = \App\Support\Evaluation::normalizeItems(($certificate->content_version ?? 1) >= 2 ? $certificate->evaluation_items : null); @endphp
+<div class="alert info"><b>NILAI EVALUASI</b><p>Isi nilai tiap komponen (0–100). Nilai akhir & predikat dihitung otomatis dari rata-rata kedua kelompok (Prestasi dan Etos Kerja). Wajib lengkap sebelum penerbitan.</p></div>
 <form method="POST" action="{{ route('certificates.evaluation', $certificate) }}" id="evaluation-form">
     @csrf @method('PUT')
     <fieldset style="border:1px solid var(--line,#dfe5ed);border-radius:8px;padding:12px">
         <legend style="font-size:13px;font-weight:600">Komponen penilaian</legend>
-        <div id="component-rows">
+        <p id="group-averages"></p><div id="component-rows">
             @foreach($evalItems as $i => $item)
+                            @if($i === 0 || $evalItems[$i-1]['group'] !== $item['group'])<h3>{{ \App\Support\Evaluation::GROUPS[$item['group']] }}</h3>@endif
             <div class="component-row" style="display:flex;gap:8px;margin-bottom:8px;align-items:center">
                 <span style="flex:1;font-weight:600">{{ $item['name'] }}</span><input type="hidden" name="items[{{ $i }}][name]" value="{{ $item['name'] }}">
-                <input type="number" class="component-score" name="items[{{ $i }}][score]" value="{{ old('items.'.$i.'.score', $item['score'] !== null ? $item['score'] : '') }}" min="0" max="100" step="0.01" placeholder="Nilai" required style="width:110px">
+                <input type="number" class="component-score" data-group="{{ $item['group'] }}" name="items[{{ $i }}][score]" value="{{ old('items.'.$i.'.score', $item['score'] !== null ? $item['score'] : '') }}" min="0" max="100" step="0.01" placeholder="Nilai" required style="width:110px"><output class="row-predicate"></output>
 
             </div>
             @endforeach
@@ -61,8 +62,8 @@
                         'Peserta' => $certificate->participant->name,
                         'Nomor' => $certificate->number ?? 'Belum tersedia',
                         'Referensi' => $certificate->reference_code,
-                        'Terbit' => $certificate->issued_at?->format('d M Y') ?? 'Belum tersedia',
-                        'Dicabut' => $certificate->revoked_at?->format('d M Y') ?? '—',
+                        'Terbit' => $certificate->issued_at?->translatedFormat('d M Y') ?? 'Belum tersedia',
+                        'Dicabut' => $certificate->revoked_at?->translatedFormat('d M Y') ?? '—',
                         'Alasan pencabutan' => $certificate->revocation_reason ?? '—',
                     ] as $label => $value)
                         <div class="meta-item"><span>{{ $label }}</span><b>{{ $value }}</b></div>
@@ -91,6 +92,8 @@
                     @elseif($certificate->status === 'Disetujui')
                         <form method="POST" action="{{ route('certificates.issue', $certificate) }}" id="issue-form">@csrf
                             <div class="issue-signer-grid">
+<div class="field"><label>Nomor sertifikat resmi</label><input name="number" maxlength="150" value="{{ old('number') }}" required></div>
+<div class="field"><label>NIP penandatangan (opsional)</label><input name="signatory_nip" maxlength="100" value="{{ old('signatory_nip') }}"></div>
                                 <div class="field"><label for="issue-signatory-name">Nama penandatangan</label><input id="issue-signatory-name" name="signatory_name" maxlength="150" value="{{ old('signatory_name') }}" required></div>
                                 <div class="field"><label for="issue-signatory-title">Jabatan penandatangan</label><input id="issue-signatory-title" name="signatory_title" maxlength="150" value="{{ old('signatory_title') }}" required></div>
                             </div>
@@ -125,7 +128,7 @@
             <div class="panelhead"><h2>Riwayat audit</h2></div>
             <div class="panelbody">
                 @forelse($history as $log)
-                    <p><b>{{ $log->action }}</b> · {{ $log->created_at->format('d M Y H:i') }}<br><small>{{ $log->detail }}</small></p>
+                    <p><b>{{ $log->action }}</b> · {{ $log->created_at->translatedFormat('d M Y H:i') }}<br><small>{{ $log->detail }}</small></p>
                 @empty
                     <p>Belum ada riwayat.</p>
                 @endforelse
@@ -169,41 +172,20 @@
 
     const form = document.getElementById('evaluation-form');
     if (form) {
-        const rows = document.getElementById('component-rows');
-        const pred = s => s >= 85 ? 'Baik Sekali' : s >= 70 ? 'Baik' : s >= 55 ? 'Cukup' : 'Kurang';
+        const pred = s => s < 30 ? 'Kurang Sekali' : s < 51 ? 'Kurang' : s < 65 ? 'Cukup' : s < 80 ? 'Baik' : 'Baik Sekali';
         const recalc = () => {
-            const vals = [...form.querySelectorAll('.component-score')]
-                .map(i => parseFloat(i.value))
-                .filter(v => !isNaN(v));
-            const finalEl = document.getElementById('calc-final');
-            const predEl = document.getElementById('calc-pred');
-            if (vals.length === 0) {
-                finalEl.textContent = '—';
-                predEl.textContent = '—';
-                return;
-            }
-            const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-            finalEl.textContent = avg.toFixed(2);
-            predEl.textContent = pred(avg);
+            const inputs = [...form.querySelectorAll('.component-score')];
+            inputs.forEach(i => i.parentElement.querySelector('.row-predicate').textContent = i.value === '' ? '—' : pred(Number(i.value)));
+            const groups = ['prestasi', 'etos'].map(g => {
+                const rows = inputs.filter(i => i.dataset.group === g);
+                return rows.length && rows.every(i => i.value !== '' && i.validity.valid) ? Math.round((rows.reduce((s,i)=>s+Number(i.value),0)/rows.length + Number.EPSILON)*100)/100 : null;
+            });
+            document.getElementById('group-averages').textContent = groups.map((v,i)=>(i ? 'Etos Kerja: ' : 'Prestasi: ')+(v === null ? '—' : v.toFixed(2)+' / '+pred(v))).join(' · ');
+            const avg = groups.includes(null) ? null : Math.round(((groups[0]+groups[1])/2+Number.EPSILON)*100)/100;
+            document.getElementById('calc-final').textContent = avg === null ? '—' : avg.toFixed(2);
+            document.getElementById('calc-pred').textContent = avg === null ? '—' : pred(avg);
         };
         form.addEventListener('input', recalc);
-        form.addEventListener('click', e => {
-            if (e.target.classList.contains('remove-row')) {
-                const all = rows.querySelectorAll('.component-row');
-                if (all.length > 1) e.target.closest('.component-row').remove();
-                recalc();
-            }
-        });
-        document.getElementById('add-row')?.addEventListener('click', () => {
-            const i = rows.querySelectorAll('.component-row').length;
-            const div = document.createElement('div');
-            div.className = 'component-row';
-            div.style.cssText = 'display:flex;gap:8px;margin-bottom:8px;align-items:center';
-            div.innerHTML = '<input type="text" name="items[' + i + '][name]" placeholder="Nama komponen" required style="flex:1">' +
-                '<input type="number" class="component-score" name="items[' + i + '][score]" min="0" max="100" step="0.01" placeholder="Nilai" required style="width:110px">' +
-                '<button type="button" class="button small remove-row" title="Hapus komponen" style="padding:4px 10px">✕</button>';
-            rows.appendChild(div);
-        });
         recalc();
     }
 

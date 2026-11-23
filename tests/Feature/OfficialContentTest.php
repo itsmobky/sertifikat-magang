@@ -1,0 +1,82 @@
+<?php
+namespace Tests\Feature;
+
+use App\Support\Evaluation;
+use App\Models\{Certificate, Participant, User};
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class OfficialContentTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_continuous_official_predicates_and_groups(): void
+    {
+        foreach ([0=>'Kurang Sekali',29=>'Kurang Sekali',30=>'Kurang',50=>'Kurang',51=>'Cukup',64=>'Cukup',65=>'Baik',79=>'Baik',80=>'Baik Sekali',100=>'Baik Sekali'] as $score=>$label) {
+            $this->assertSame($label, Evaluation::predicate($score));
+        }
+        foreach ([[29.99,'Kurang Sekali'],[50.99,'Kurang'],[64.99,'Cukup'],[79.99,'Baik']] as [$score,$label]) $this->assertSame($label,Evaluation::predicate($score));
+        $items=Evaluation::normalizeItems(null);
+        $this->assertCount(10,$items);
+        $this->assertSame('prestasi',$items[0]['group']);
+        $this->assertSame('etos',$items[5]['group']);
+        foreach ($items as &$item) $item['score']=$item['group']==='prestasi'?70:90;
+        $this->assertSame(80.0,Evaluation::finalAverage($items));
+    }
+
+    public function test_participant_manual_fields_and_indonesian_validation(): void
+    {
+        $this->actingAs(User::factory()->create(['role'=>'Admin']));
+        $this->post(route('peserta.store'),[])->assertSessionHasErrors(['name'=>'Kolom Nama wajib diisi.']);
+        $data=['name'=>'Fiktif Manual','student_id'=>'MANUAL-1','birth_place'=>'Banjarmasin','birth_date'=>'2005-03-02','institution'=>'Universitas Fiktif','major'=>'Prodi Fiktif','unit'=>'Penempatan diketik bebas','email'=>'manual@example.test','start_date'=>'2026-01-01','end_date'=>'2026-03-05'];
+        $this->post(route('peserta.store'),$data)->assertSessionHasNoErrors();
+        $p=Participant::firstOrFail();
+        $this->assertSame('2005-03-02',$p->birth_date->format('Y-m-d'));
+        $this->assertSame('Penempatan diketik bebas',$p->unit);
+        $this->get(route('peserta.edit',$p))->assertOk()->assertSee('2005-03-02');
+        $this->get(route('peserta.show',$p))->assertOk()->assertSee('Mar');
+        $this->assertSame('5 Maret 2026',$p->end_date->translatedFormat('j F Y'));
+    }
+
+    public function test_legacy_issued_snapshot_is_not_rewritten(): void
+    {
+        $p=Participant::create(['name'=>'Arsip Fiktif','student_id'=>'ARCHIVE-1','institution'=>'K','major'=>'TI','unit'=>'U','email'=>'archive@example.test','start_date'=>'2026-01-01','end_date'=>'2026-03-01']);
+        $c=Certificate::create(['participant_id'=>$p->id,'reference_code'=>'ARCHIVE','number'=>'LAMA/001','status'=>'Terbit','evaluation_items'=>[['name'=>'Komponen arsip','score'=>82]],'evaluation_final'=>82,'evaluation_predicate'=>'Baik','participant_name'=>'Arsip Fiktif']);
+        $before=$c->fresh()->getAttributes();
+        $html=view('certificates.pdf',['certificate'=>$c])->render();
+        $this->assertStringContainsString('Komponen arsip',$html);
+        $this->assertStringNotContainsString('Perancangan dan Pengelolaan Basis Data',$html);
+        $this->assertSame('Baik',Evaluation::legacyPredicate(82));
+        $this->assertSame($before,$c->fresh()->getAttributes());
+    }
+
+    public function test_official_manual_issue_and_pdf(): void
+    {
+        $p=Participant::create(['name'=>'Peserta Fiktif Resmi','student_id'=>'FIXTURE-2026','birth_place'=>'Banjarmasin','birth_date'=>'2005-03-02','institution'=>'Universitas Fiktif','major'=>'Teknik Informatika','unit'=>'Bidang Fiktif','email'=>'fixture@example.test','start_date'=>'2026-01-01','end_date'=>'2026-03-01','completed_at'=>now()]);
+        $this->actingAs(User::factory()->create(['role'=>'Admin']));
+        $this->post(route('certificates.store'),['participant_id'=>$p->id,'document_date'=>'2026-03-05','evaluation_final'=>100,'evaluation_predicate'=>'Tampered'])->assertSessionHasNoErrors();
+        $c=Certificate::firstOrFail();
+        $this->assertNull($c->evaluation_final);
+        $items=Evaluation::normalizeItems(null);
+        foreach ($items as &$item) $item['score']=$item['group']==='prestasi'?70:90;
+        $this->put(route('certificates.evaluation',$c),['items'=>$items,'evaluation_supervisor'=>'Evaluator Fiktif','evaluation_final'=>1])->assertSessionHasNoErrors();
+        $this->assertSame('80.00',$c->fresh()->evaluation_final);
+        $this->post(route('certificates.submit',$c))->assertSessionHasNoErrors();
+        $this->post(route('certificates.approve',$c))->assertSessionHasNoErrors();
+        $sign=['signatory_name'=>'Pejabat Fiktif','signatory_title'=>'Kepala Dinas Fiktif','signatory_nip'=>'000000000000000000'];
+        $this->post(route('certificates.issue',$c),$sign)->assertSessionHasErrors('number');
+        $this->post(route('certificates.issue',$c),$sign+['number'=>'800/FIKTIF/III/2026'])->assertSessionHasNoErrors();
+        $c->refresh();
+        $this->assertSame('800/FIKTIF/III/2026',$c->number);
+        $this->assertSame('000000000000000000',$c->signatory_nip);
+        $html=view('certificates.pdf',['certificate'=>$c])->render();
+        foreach (['PRESTASI (MUTU HASIL KERJA)','ETOS KERJA','Kwalifikasi','31–64','5 Maret 2026','2 Maret 2005','800/FIKTIF/III/2026','DEMO'] as $text) $this->assertStringContainsString($text,$html);
+        $pdf=new \Dompdf\Dompdf(['isRemoteEnabled'=>false,'chroot'=>public_path()]);
+        $pdf->setBasePath(public_path()); $pdf->loadHtml($html,'UTF-8'); $pdf->setPaper('A4','landscape'); $pdf->render();
+        $this->assertSame(2,$pdf->getCanvas()->get_page_count());
+        if ($path=getenv('OFFICIAL_PDF_ARTIFACT')) file_put_contents($path,$pdf->output());
+        $other=$c->replicate(['number','reference_code','access_token']); $other->status='Disetujui'; $other->reference_code='DUPLICATE-FIXTURE'; $other->save();
+        $this->post(route('certificates.issue',$other),$sign+['number'=>$c->number])->assertSessionHasErrors('number');
+        $this->assertSame('Disetujui',$other->fresh()->status);
+    }
+}

@@ -18,11 +18,11 @@ class AdministrationController extends Controller
     public function createDraft() { return view('certificates.draft-form', ['participants' => Participant::where('archived', false)->whereNotNull('completed_at')->orderBy('name')->get(), 'certificate' => new Certificate]); }
 
     public function storeDraft(Request $r) {
-        $v=$r->validate(['participant_id'=>['required',Rule::exists('participants','id')->where('archived',false)->whereNotNull('completed_at')],'document_date'=>'required|date','institution_identity'=>['nullable',Rule::in(['Diskominfotik Kota Banjarmasin','Sekretariat Diskominfotik Kota Banjarmasin'])],'evaluation_supervisor'=>'nullable|string|max:150','evaluation_supervisor_nip'=>'nullable|string|max:100','evaluation_final'=>'nullable|numeric|min:0|max:100','evaluation_predicate'=>'nullable|string|max:50','evaluation_items'=>'nullable|array']);
-        $c=DB::transaction(function() use($v){ $p=Participant::findOrFail($v['participant_id']); $c=Certificate::create(array_merge($v,['reference_code'=>'DRAFT-'.str()->upper(str()->random(16)),'status'=>'Draft','participant_name'=>$p->name,'participant_student_id'=>$p->student_id,'participant_institution'=>$p->institution,'participant_major'=>$p->major,'participant_unit'=>$p->unit,'participant_start_date'=>$p->start_date,'participant_end_date'=>$p->end_date,'participant_birth_place'=>$p->birth_place,'participant_birth_date'=>$p->birth_date])); AuditLog::record('Buat draft sertifikat',$c,'Dokumen draft untuk '.$p->name); return $c; }); return redirect()->route('certificates.show',$c)->with('success','Draft disimpan.');
+        $v=$r->validate(['participant_id'=>['required',Rule::exists('participants','id')->where('archived',false)->whereNotNull('completed_at')],'document_date'=>'required|date','institution_identity'=>['nullable',Rule::in(['Diskominfotik Kota Banjarmasin','Sekretariat Diskominfotik Kota Banjarmasin'])],'evaluation_supervisor'=>'nullable|string|max:150','evaluation_supervisor_nip'=>'nullable|string|max:100','evaluation_final'=>'exclude','evaluation_predicate'=>'exclude','evaluation_items'=>'exclude']);
+        $c=DB::transaction(function() use($v){ $p=Participant::findOrFail($v['participant_id']); $c=Certificate::create(array_merge($v,['content_version'=>2,'reference_code'=>'DRAFT-'.str()->upper(str()->random(16)),'status'=>'Draft','participant_name'=>$p->name,'participant_student_id'=>$p->student_id,'participant_institution'=>$p->institution,'participant_major'=>$p->major,'participant_unit'=>$p->unit,'participant_start_date'=>$p->start_date,'participant_end_date'=>$p->end_date,'participant_birth_place'=>$p->birth_place,'participant_birth_date'=>$p->birth_date])); AuditLog::record('Buat draft sertifikat',$c,'Dokumen draft untuk '.$p->name); return $c; }); return redirect()->route('certificates.show',$c)->with('success','Draft disimpan.');
     }
 
-    public function updateDraft(Request $r, Certificate $certificate) { abort_unless($certificate->status==='Draft',403); $v=$r->validate(['document_date'=>'required|date','institution_identity'=>['nullable',Rule::in(['Diskominfotik Kota Banjarmasin','Sekretariat Diskominfotik Kota Banjarmasin'])],'evaluation_supervisor'=>'nullable|string|max:150','evaluation_supervisor_nip'=>'nullable|string|max:100','evaluation_final'=>'nullable|numeric|min:0|max:100','evaluation_predicate'=>'nullable|string|max:50','evaluation_items'=>'nullable|array']); DB::transaction(function() use($v,$certificate){$locked=Certificate::whereKey($certificate->id)->lockForUpdate()->firstOrFail(); abort_unless($locked->status==='Draft',403); $locked->update(collect($v)->except(['evaluation_items'])->all()); AuditLog::record('Edit draft sertifikat',$locked,'Draft diperbarui.');}); return redirect()->route('certificates.show',$certificate)->with('success','Draft diperbarui.'); }
+    public function updateDraft(Request $r, Certificate $certificate) { abort_unless($certificate->status==='Draft',403); $v=$r->validate(['document_date'=>'required|date','institution_identity'=>['nullable',Rule::in(['Diskominfotik Kota Banjarmasin','Sekretariat Diskominfotik Kota Banjarmasin'])],'evaluation_supervisor'=>'nullable|string|max:150','evaluation_supervisor_nip'=>'nullable|string|max:100','evaluation_final'=>'exclude','evaluation_predicate'=>'exclude','evaluation_items'=>'exclude']); DB::transaction(function() use($v,$certificate){$locked=Certificate::whereKey($certificate->id)->lockForUpdate()->firstOrFail(); abort_unless($locked->status==='Draft',403); $locked->update(collect($v)->except(['evaluation_items'])->all()); AuditLog::record('Edit draft sertifikat',$locked,'Draft diperbarui.');}); return redirect()->route('certificates.show',$certificate)->with('success','Draft diperbarui.'); }
 
     public function approval()
     {
@@ -100,21 +100,23 @@ return view('certificates.index', ['certificates' => $q->latest()->paginate(15)-
     public function updateEvaluation(Request $r, Certificate $certificate)
     {
         abort_unless(in_array($certificate->status, ['Draft', 'Diajukan', 'Disetujui'], true), 403);
-        $fixedItems = Evaluation::normalizeItems($certificate->evaluation_items);
+        $fixedItems = Evaluation::normalizeItems(($certificate->content_version ?? 1) >= 2 ? $certificate->evaluation_items : null);
         $submitted = $r->input('items', []);
-        $r->merge(['items' => array_map(fn ($item, $index) => ['name' => $item['name'], 'score' => is_array($submitted) ? ($submitted[$index]['score'] ?? null) : null], $fixedItems, array_keys($fixedItems))]);
+        $r->merge(['items' => array_map(fn ($item, $index) => ['name' => $item['name'], 'group' => $item['group'], 'score' => is_array($submitted) ? ($submitted[$index]['score'] ?? null) : null], $fixedItems, array_keys($fixedItems))]);
         $v = $r->validate([
             'items' => 'required|array|min:1',
             'items.*.name' => 'required|string|max:100',
-            'items.*.score' => 'required|numeric|min:0|max:100',
+            'items.*.group' => 'required|in:prestasi,etos',
+            'items.*.score' => 'required|numeric|decimal:0,2|min:0|max:100',
             'evaluation_supervisor' => 'required|string|max:150',
             'evaluation_supervisor_nip' => 'nullable|string|max:100',
         ]);
         // Nilai akhir = rata-rata sederhana komponen; predikat = turunan angka.
         // Admin tidak mengetik keduanya agar lampiran selalu konsisten.
         $items = Evaluation::normalizeItems($v['items']);
-        $final = Evaluation::average($items);
+        $final = Evaluation::finalAverage($items);
         $certificate->update([
+            'content_version' => 2,
             'evaluation_items' => $items,
             'evaluation_final' => $final,
             'evaluation_predicate' => Evaluation::predicate($final),
@@ -144,14 +146,18 @@ return view('certificates.index', ['certificates' => $q->latest()->paginate(15)-
         if (is_null($certificate->evaluation_final) || is_null($certificate->evaluation_predicate) || is_null($certificate->evaluation_supervisor)) {
             return back()->withErrors(['issue' => 'Lengkapi nilai evaluasi (nilai akhir, predikat, nama evaluator) sebelum menerbitkan.']);
         }
-        $v = $r->validate(['signatory_name' => 'required|string|max:150', 'signatory_title' => 'required|string|max:150', 'signature_data' => 'nullable|string']);
+        $v = $r->validate(['number' => ['required','string','max:150',Rule::unique('certificates','number')->ignore($certificate->id)], 'signatory_nip' => 'nullable|string|max:100', 'signatory_name' => 'required|string|max:150', 'signatory_title' => 'required|string|max:150', 'signature_data' => 'nullable|string']);
         $signaturePath = $this->storeSignature($v['signature_data'] ?? null);
-        DB::transaction(function () use ($certificate, $v, $signaturePath) {
-            $locked = Certificate::whereKey($certificate->id)->lockForUpdate()->firstOrFail();
-            abort_unless($locked->status === 'Disetujui', 403);
-            $locked->update(['status'=>'Terbit','issued_at'=>now(),'reference_code'=>'CERT-DEMO-'.$locked->id.'-'.str()->upper(str()->random(6)),'access_token'=>str()->random(43),'signatory_name'=>$v['signatory_name'],'signatory_title'=>$v['signatory_title'],'signature_text'=>null,'signature_image'=>$signaturePath,'number'=>Certificate::nextNumber()]);
-            AuditLog::record('Terbitkan sertifikat demo', $locked, 'Penerbitan demo tanpa TTE resmi.');
-        });
+        try {
+            DB::transaction(function () use ($certificate, $v, $signaturePath) {
+                $locked = Certificate::whereKey($certificate->id)->lockForUpdate()->firstOrFail();
+                abort_unless($locked->status === 'Disetujui', 403);
+                $locked->update(['status'=>'Terbit','issued_at'=>now(),'reference_code'=>'CERT-DEMO-'.$locked->id.'-'.str()->upper(str()->random(6)),'access_token'=>str()->random(43),'signatory_name'=>$v['signatory_name'],'signatory_title'=>$v['signatory_title'],'signatory_nip'=>$v['signatory_nip']??null,'signature_text'=>null,'signature_image'=>$signaturePath,'number'=>$v['number']]);
+                AuditLog::record('Terbitkan sertifikat demo', $locked, 'Penerbitan demo tanpa TTE resmi.');
+            });
+        } catch (\Illuminate\Database\UniqueConstraintViolationException $exception) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['number'=>'Nomor sertifikat sudah digunakan.']);
+        }
         return redirect()->route('certificates.show', $certificate)->with('status', 'Sertifikat diterbitkan.');
     }
 

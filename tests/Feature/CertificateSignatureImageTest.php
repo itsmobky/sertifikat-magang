@@ -29,7 +29,7 @@ class CertificateSignatureImageTest extends TestCase
     {
         Storage::fake('local');
         $c = $this->make();
-        $this->actingAs(User::factory()->create())->post(route('certificates.issue',$c),[
+        $this->actingAs(User::factory()->create())->post(route('certificates.issue',$c),['number'=>'800/TEST/2026',
             'signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture',
             'signature_data'=>$this->pngData(),
         ])->assertRedirect();
@@ -43,7 +43,7 @@ class CertificateSignatureImageTest extends TestCase
     {
         Storage::fake('local');
         $c = $this->make();
-        $this->actingAs(User::factory()->create())->post(route('certificates.issue',$c),[
+        $this->actingAs(User::factory()->create())->post(route('certificates.issue',$c),['number'=>'800/TEST/2026',
             'signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture',
             'signature_data'=>'data:image/png;base64,NOT-BASE64!!!',
         ]);
@@ -54,7 +54,7 @@ class CertificateSignatureImageTest extends TestCase
     {
         Storage::fake('local');
         $c = $this->make();
-        $this->actingAs(User::factory()->create())->post(route('certificates.issue',$c),[
+        $this->actingAs(User::factory()->create())->post(route('certificates.issue',$c),['number'=>'800/TEST/2026',
             'signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture',
         ])->assertRedirect();
         $this->assertSame('Terbit',$c->fresh()->status);

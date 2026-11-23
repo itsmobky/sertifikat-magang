@@ -43,7 +43,7 @@ class CertificateWorkflowTest extends TestCase
         $this->assertSame('Disetujui',$c->fresh()->status);
         $c->update(['evaluation_final'=>90,'evaluation_predicate'=>'Baik Sekali','evaluation_supervisor'=>'Evaluator Uji']);
         $png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-        $this->post(route('certificates.issue',$c),['signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture','signature_text'=>'Demo','signature_data'=>$png])->assertRedirect();
+        $this->post(route('certificates.issue',$c),['number'=>'800/TEST/2026','signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture','signature_text'=>'Demo','signature_data'=>$png])->assertRedirect();
         $c->refresh();
         $this->assertSame('Terbit',$c->status);
         $this->assertNotNull($c->number);
@@ -65,7 +65,7 @@ class CertificateWorkflowTest extends TestCase
         $this->actingAs(User::factory()->create(['role'=>'Admin']));
         $p=$this->participant(); $c=$this->draft($p);
         $this->post(route('certificates.approve',$c))->assertForbidden();
-        $this->post(route('certificates.issue',$c),['signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture','signature_text'=>'Demo'])->assertForbidden();
+        $this->post(route('certificates.issue',$c),['number'=>'800/TEST/2026','signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture','signature_text'=>'Demo'])->assertForbidden();
         $this->delete(route('certificates.destroy',$c))->assertRedirect();
         $this->assertDatabaseMissing('certificates',['id'=>$c->id]);
         $this->assertSame(1,AuditLog::where('action','Hapus draft')->count());
@@ -77,7 +77,7 @@ class CertificateWorkflowTest extends TestCase
         $this->post(route('certificates.store'))->assertRedirect('/login');
         $this->post(route('certificates.submit',$c))->assertRedirect('/login');
         $this->post(route('certificates.approve',$c))->assertRedirect('/login');
-        $this->post(route('certificates.issue',$c),['signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture','signature_text'=>'Demo'])->assertRedirect('/login');
+        $this->post(route('certificates.issue',$c),['number'=>'800/TEST/2026','signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture','signature_text'=>'Demo'])->assertRedirect('/login');
         $this->delete(route('certificates.destroy',$c))->assertRedirect('/login');
     }
 }

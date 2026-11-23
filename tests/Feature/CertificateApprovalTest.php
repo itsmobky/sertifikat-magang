@@ -27,7 +27,7 @@ class CertificateApprovalTest extends TestCase
         $this->assertSame('Diajukan',$c->fresh()->status);
         $this->actingAs($u)->post(route('certificates.approve',$c))->assertRedirect();
         $this->assertSame('Disetujui',$c->fresh()->status);
-        $this->actingAs($u)->post(route('certificates.issue',$c),['signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture','signature_text'=>'Demo'])->assertRedirect();
+        $this->actingAs($u)->post(route('certificates.issue',$c),['number'=>'800/TEST/2026','signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture','signature_text'=>'Demo'])->assertRedirect();
         $this->assertSame('Terbit',$c->fresh()->status);
         $this->assertNotNull($c->fresh()->number);
     }
@@ -35,7 +35,7 @@ class CertificateApprovalTest extends TestCase
     public function test_cannot_issue_before_approved(): void
     {
         $c = $this->draft();
-        $this->actingAs($this->admin())->post(route('certificates.issue',$c),['signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture','signature_text'=>'Demo'])->assertForbidden();
+        $this->actingAs($this->admin())->post(route('certificates.issue',$c),['number'=>'800/TEST/2026','signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture','signature_text'=>'Demo'])->assertForbidden();
         $this->assertSame('Draft',$c->fresh()->status);
     }
 

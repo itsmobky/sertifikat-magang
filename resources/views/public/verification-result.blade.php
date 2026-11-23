@@ -21,7 +21,7 @@
                 'Nomor sertifikat' => $certificate->number ?? 'Belum tersedia',
                 'Kode referensi' => $certificate->reference_code,
                 'Status' => $certificate->status,
-                'Tanggal terbit' => $certificate->issued_at?->format('d M Y') ?? 'Belum tersedia',
+                'Tanggal terbit' => $certificate->issued_at?->translatedFormat('d M Y') ?? 'Belum tersedia',
             ] as $label => $value)
                 <div class="meta-item"><span>{{ $label }}</span><b>{{ $value }}</b></div>
             @endforeach

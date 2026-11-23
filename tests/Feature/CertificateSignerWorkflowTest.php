@@ -30,14 +30,14 @@ class CertificateSignerWorkflowTest extends TestCase
         $this->post(route('certificates.submit',$c))->assertSessionHasNoErrors();
         $this->post(route('certificates.approve',$c))->assertSessionHasNoErrors();
         $this->get(route('certificates.show',$c))->assertOk()->assertSee('name="signatory_name"',false)->assertSee('name="signatory_title"',false)->assertSee('bukan TTE tersertifikasi');
-        $this->post(route('certificates.issue',$c), ['signature_text'=>'Teks Demo Fiktif'])->assertSessionHasErrors(['signatory_name','signatory_title']);
+        $this->post(route('certificates.issue',$c), ['number'=>'800/TEST/2026','signature_text'=>'Teks Demo Fiktif'])->assertSessionHasErrors(['signatory_name','signatory_title']);
         $this->assertSame('Disetujui',$c->fresh()->status);
         $this->assertNull($c->fresh()->number);
         foreach (['signatory_name','signatory_title'] as $field) {
             $this->post(route('certificates.issue',$c), array_merge(['signatory_name'=>'Raka Fixture Fiktif','signatory_title'=>'Koordinator Fixture'],[$field=>str_repeat('x',151)]))->assertSessionHasErrors($field);
             $this->assertSame('Disetujui',$c->fresh()->status);
         }
-        $this->post(route('certificates.issue',$c), ['signatory_name'=>'Raka Fixture Fiktif','signatory_title'=>'Koordinator Fixture'])->assertSessionHasNoErrors();
+        $this->post(route('certificates.issue',$c), ['number'=>'800/TEST/2026','signatory_name'=>'Raka Fixture Fiktif','signatory_title'=>'Koordinator Fixture'])->assertSessionHasNoErrors();
         $c->refresh();
         $this->assertSame('Terbit',$c->status);
         $this->assertSame('Raka Fixture Fiktif',$c->signatory_name);

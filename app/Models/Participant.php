@@ -13,7 +13,7 @@ class Participant extends Model
 
     protected function casts(): array
     {
-        return ['archived' => 'boolean', 'start_date' => 'date', 'end_date' => 'date', 'completed_at' => 'datetime'];
+        return ['archived' => 'boolean', 'birth_date' => 'date', 'start_date' => 'date', 'end_date' => 'date', 'completed_at' => 'datetime'];
     }
 
     public function isCompleted(): bool

@@ -26,7 +26,7 @@ class CertificateGuardTest extends TestCase
         // Tambahkan status yang diperlukan agar bisa submit & approve dulu
         $c->update(['status'=>'Diajukan']);
         $c->update(['status'=>'Disetujui']);
-        $this->actingAs($u)->post(route('certificates.issue',$c),['signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture','signature_text'=>'Demo'])->assertRedirect()
+        $this->actingAs($u)->post(route('certificates.issue',$c),['number'=>'800/TEST/2026','signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture','signature_text'=>'Demo'])->assertRedirect()
           ->assertSessionHasErrors(['issue' => 'Lengkapi nilai evaluasi (nilai akhir, predikat, nama evaluator) sebelum menerbitkan.']);
     }
 
@@ -37,7 +37,7 @@ class CertificateGuardTest extends TestCase
         $c->update(['status'=>'Disetujui']);
         $c->update(['evaluation_final'=>90,'evaluation_predicate'=>'Baik Sekali','evaluation_supervisor'=>'Evaluator Valid']);
         $u = $this->admin();
-        $this->actingAs($u)->post(route('certificates.issue',$c),['signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture','signature_text'=>'Demo'])->assertRedirect()
+        $this->actingAs($u)->post(route('certificates.issue',$c),['number'=>'800/TEST/2026','signatory_name'=>'Signer Fixture Fiktif','signatory_title'=>'Jabatan Fixture','signature_text'=>'Demo'])->assertRedirect()
           ->assertSessionHasNoErrors(['issue']);
     }
 }

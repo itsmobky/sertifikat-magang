@@ -41,7 +41,7 @@ return view('participants.index', ['participants' => $q->latest()->paginate(15)-
 
     private function validated(Request $r): array
     {
-        return $r->validate(['name' => 'required|string|max:150', 'student_id' => 'required|string|max:100', 'institution' => 'required|string|max:200', 'major' => 'required|string|max:150', 'email' => 'required|email|max:200', 'unit' => ['required', Rule::in(['Aplikasi Informatika', 'Infrastruktur TIK', 'Informasi Publik', 'Statistik'])], 'start_date' => 'required|date', 'end_date' => 'required|date|after_or_equal:start_date', 'supervisor' => 'nullable|string|max:150', 'notes' => 'nullable|string|max:500']);
+        return $r->validate(['name' => 'required|string|max:150', 'student_id' => 'required|string|max:100', 'institution' => 'required|string|max:200', 'major' => 'required|string|max:150', 'email' => 'required|email|max:200', 'birth_place'=>'nullable|string|max:150', 'birth_date'=>'nullable|date|before_or_equal:today', 'unit' => 'required|string|max:150', 'start_date' => 'required|date', 'end_date' => 'required|date|after_or_equal:start_date', 'supervisor' => 'nullable|string|max:150', 'notes' => 'nullable|string|max:500']);
     }
 
     public function store(Request $r)

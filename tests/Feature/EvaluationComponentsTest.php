@@ -23,12 +23,12 @@ class EvaluationComponentsTest extends TestCase
     {
         $this->assertSame('Baik Sekali', Evaluation::predicate(85));
         $this->assertSame('Baik Sekali', Evaluation::predicate(100));
-        $this->assertSame('Baik', Evaluation::predicate(84.99));
+        $this->assertSame('Baik', Evaluation::predicate(79.99));
         $this->assertSame('Baik', Evaluation::predicate(70));
-        $this->assertSame('Cukup', Evaluation::predicate(69.9));
+        $this->assertSame('Cukup', Evaluation::predicate(64.99));
         $this->assertSame('Cukup', Evaluation::predicate(55));
-        $this->assertSame('Kurang', Evaluation::predicate(54.99));
-        $this->assertSame('Kurang', Evaluation::predicate(0));
+        $this->assertSame('Kurang', Evaluation::predicate(50.99));
+        $this->assertSame('Kurang Sekali', Evaluation::predicate(0));
         $this->assertSame('-', Evaluation::predicate(null));
     }
 
@@ -50,19 +50,14 @@ class EvaluationComponentsTest extends TestCase
         $u = User::factory()->create();
         $c = $this->cert();
         $this->actingAs($u)->put(route('certificates.evaluation', $c), [
-            'items' => [
-                ['name'=>'Kedisiplinan','score'=>85],
-                ['name'=>'Tanggung jawab','score'=>80],
-                ['name'=>'Kerja sama','score'=>90],
-                ['name'=>'Kualitas hasil kerja','score'=>85],
-            ],
+            'items' => array_fill(0, 10, ['name'=>'Input tidak dipercaya','score'=>85]),
             'evaluation_supervisor' => 'Evaluator Uji',
         ])->assertRedirect();
 
         $c->refresh();
         $this->assertSame(85.0, (float) $c->evaluation_final);
         $this->assertSame('Baik Sekali', $c->evaluation_predicate);
-        $this->assertCount(4, $c->evaluation_items);
+        $this->assertCount(10, $c->evaluation_items);
     }
 
     public function test_incomplete_components_rejected(): void

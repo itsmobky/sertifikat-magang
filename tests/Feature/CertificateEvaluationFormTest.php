@@ -47,10 +47,7 @@ class CertificateEvaluationFormTest extends TestCase
         $this->actingAs($u)->put(route('certificates.evaluation', $c), [
             'evaluation_final' => 99,
             'evaluation_predicate' => 'Numpang Lewat',
-            'items' => [
-                ['name'=>'Kedisiplinan','score'=>70],
-                ['name'=>'Tanggung jawab','score'=>70],
-            ],
+            'items' => array_fill(0, 10, ['name'=>'Input tidak dipercaya','score'=>70]),
             'evaluation_supervisor' => 'Evaluator Uji',
         ])->assertRedirect();
 

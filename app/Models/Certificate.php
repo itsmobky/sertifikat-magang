@@ -11,7 +11,7 @@ class Certificate extends Model
 
     protected function casts(): array
     {
-        return ['issued_at' => 'datetime', 'revoked_at' => 'datetime', 'document_date' => 'date', 'participant_start_date' => 'date', 'participant_end_date' => 'date', 'evaluation_items' => 'array', 'evaluation_final' => 'decimal:2'];
+        return ['issued_at' => 'datetime', 'revoked_at' => 'datetime', 'document_date' => 'date', 'participant_birth_date' => 'date', 'participant_start_date' => 'date', 'participant_end_date' => 'date', 'evaluation_items' => 'array', 'evaluation_final' => 'decimal:2'];
     }
 
     public function participant()
