@@ -47,7 +47,7 @@ class CertificateWorkflowTest extends TestCase
         $c->refresh();
         $this->assertSame('Terbit',$c->status);
         $this->assertNotNull($c->number);
-        $this->assertNotNull($c->signature_image);
+        $this->assertNull($c->signature_image);
         $this->get(route('verification.show',$c->reference_code))->assertOk()->assertSee($p->name)->assertSee($c->number);
         $this->assertDatabaseHas('audit_logs',['action'=>'Buat draft sertifikat']);
         $this->assertDatabaseHas('audit_logs',['action'=>'Terbitkan sertifikat demo']);

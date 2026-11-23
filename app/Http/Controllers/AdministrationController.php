@@ -146,36 +146,18 @@ return view('certificates.index', ['certificates' => $q->latest()->paginate(15)-
         if (is_null($certificate->evaluation_final) || is_null($certificate->evaluation_predicate) || is_null($certificate->evaluation_supervisor)) {
             return back()->withErrors(['issue' => 'Lengkapi nilai evaluasi (nilai akhir, predikat, nama evaluator) sebelum menerbitkan.']);
         }
-        $v = $r->validate(['number' => ['required','string','max:150',Rule::unique('certificates','number')->ignore($certificate->id)], 'signatory_nip' => 'nullable|string|max:100', 'signatory_name' => 'required|string|max:150', 'signatory_title' => 'required|string|max:150', 'signature_data' => 'nullable|string']);
-        $signaturePath = $this->storeSignature($v['signature_data'] ?? null);
+        $v = $r->validate(['number' => ['required','string','max:150',Rule::unique('certificates','number')->ignore($certificate->id)], 'signatory_nip' => 'nullable|string|max:100', 'signatory_name' => 'required|string|max:150', 'signatory_title' => 'required|string|max:150']);
         try {
-            DB::transaction(function () use ($certificate, $v, $signaturePath) {
+            DB::transaction(function () use ($certificate, $v) {
                 $locked = Certificate::whereKey($certificate->id)->lockForUpdate()->firstOrFail();
                 abort_unless($locked->status === 'Disetujui', 403);
-                $locked->update(['status'=>'Terbit','issued_at'=>now(),'reference_code'=>'CERT-DEMO-'.$locked->id.'-'.str()->upper(str()->random(6)),'access_token'=>str()->random(43),'signatory_name'=>$v['signatory_name'],'signatory_title'=>$v['signatory_title'],'signatory_nip'=>$v['signatory_nip']??null,'signature_text'=>null,'signature_image'=>$signaturePath,'number'=>$v['number']]);
+                $locked->update(['status'=>'Terbit','issued_at'=>now(),'reference_code'=>'CERT-DEMO-'.$locked->id.'-'.str()->upper(str()->random(6)),'access_token'=>str()->random(43),'signatory_name'=>$v['signatory_name'],'signatory_title'=>$v['signatory_title'],'signatory_nip'=>$v['signatory_nip']??null,'number'=>$v['number']]);
                 AuditLog::record('Terbitkan sertifikat demo', $locked, 'Penerbitan demo tanpa TTE resmi.');
             });
         } catch (\Illuminate\Database\UniqueConstraintViolationException $exception) {
             throw \Illuminate\Validation\ValidationException::withMessages(['number'=>'Nomor sertifikat sudah digunakan.']);
         }
         return redirect()->route('certificates.show', $certificate)->with('status', 'Sertifikat diterbitkan.');
-    }
-
-    private function storeSignature(?string $data): ?string
-    {
-        if (! $data || ! preg_match('/^data:image\/png;base64,([A-Za-z0-9+\/=]+)$/', $data, $m)) {
-            return null;
-        }
-        $binary = base64_decode($m[1], true);
-        if ($binary === false || strlen($binary) > 2 * 1024 * 1024) {
-            return null;
-        }
-        if (! str_starts_with($binary, "\x89PNG")) {
-            return null;
-        }
-        $path = 'signatures/'.str()->uuid().'.png';
-        \Illuminate\Support\Facades\Storage::disk('local')->put($path, $binary);
-        return $path;
     }
 
     public function certificate(Certificate $certificate)

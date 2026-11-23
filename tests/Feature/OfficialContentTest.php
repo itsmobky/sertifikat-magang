@@ -70,7 +70,10 @@ class OfficialContentTest extends TestCase
         $this->assertSame('800/FIKTIF/III/2026',$c->number);
         $this->assertSame('000000000000000000',$c->signatory_nip);
         $html=view('certificates.pdf',['certificate'=>$c])->render();
-        foreach (['PRESTASI (MUTU HASIL KERJA)','ETOS KERJA','Kwalifikasi','31–64','5 Maret 2026','2 Maret 2005','800/FIKTIF/III/2026','DEMO'] as $text) $this->assertStringContainsString($text,$html);
+        foreach (['PRESTASI (MUTU HASIL KERJA)','ETOS KERJA','Kwalifikasi','31–64','5 Maret 2026','2 Maret 2005','800/FIKTIF/III/2026'] as $text) $this->assertStringContainsString($text,$html);
+        foreach (['CERT-DEMO','BUKAN TTE RESMI','Verifikasi:','localhost','DEMO'] as $text) $this->assertStringNotContainsString($text,$html);
+        $dom = new \DOMDocument(); @$dom->loadHTML($html); $xpath = new \DOMXPath($dom);
+        $this->assertSame(5, $xpath->query('//table[@class="identity-rows"]//tr')->length);
         $pdf=new \Dompdf\Dompdf(['isRemoteEnabled'=>false,'chroot'=>public_path()]);
         $pdf->setBasePath(public_path()); $pdf->loadHtml($html,'UTF-8'); $pdf->setPaper('A4','landscape'); $pdf->render();
         $this->assertSame(2,$pdf->getCanvas()->get_page_count());

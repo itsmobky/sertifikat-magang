@@ -74,7 +74,7 @@
                     <p>Sertifikat pengganti: <a href="{{ route('certificates.show', $certificate->replacement) }}">{{ $certificate->replacement->reference_code }}</a></p>
                 @endif
 
-                <div class="alert info">Mode demo: tanda tangan canvas hanya berupa gambar, bukan TTE tersertifikasi.</div>
+                <div class="alert info">Dokumen ini belum menggunakan TTE tersertifikasi. Nama, jabatan, dan NIP merupakan metadata pejabat; area barcode disediakan kosong untuk pengembangan berikutnya.</div>
 
                 <div class="actionbar">
                     @if($certificate->status === 'Draft')
@@ -96,17 +96,6 @@
 <div class="field"><label>NIP penandatangan (opsional)</label><input name="signatory_nip" maxlength="100" value="{{ old('signatory_nip') }}"></div>
                                 <div class="field"><label for="issue-signatory-name">Nama penandatangan</label><input id="issue-signatory-name" name="signatory_name" maxlength="150" value="{{ old('signatory_name') }}" required></div>
                                 <div class="field"><label for="issue-signatory-title">Jabatan penandatangan</label><input id="issue-signatory-title" name="signatory_title" maxlength="150" value="{{ old('signatory_title') }}" required></div>
-                            </div>
-                            <div style="margin:12px 0">
-                                <span style="font-size:12px;font-weight:600">Tanda tangan (gambar di bawah)</span>
-                                <div style="border:1px dashed #94a3b8;border-radius:8px;background:#fff;margin-top:6px">
-                                    <canvas id="sig-pad" width="480" height="150" style="width:100%;max-width:480px;height:150px;touch-action:none;cursor:crosshair"></canvas>
-                                </div>
-                                <input type="hidden" name="signature_data" id="signature_data">
-                                <div style="margin-top:6px;display:flex;gap:8px">
-                                    <button type="button" class="button secondary" id="sig-clear">Bersihkan</button>
-                                </div>
-                                <small style="color:#64748b">Canvas opsional. Jika dikosongkan, PDF tidak menampilkan gambar tanda tangan. Ini demo, bukan TTE tersertifikasi.</small>
                             </div>
                             <button class="button" type="submit">Terbitkan &amp; unduh PDF</button>
                         </form>
@@ -189,30 +178,6 @@
         recalc();
     }
 
-    const canvas = document.getElementById('sig-pad');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.strokeStyle = '#182b42';
-    let drawing = false, drawn = false;
-    const pos = e => {
-        const r = canvas.getBoundingClientRect();
-        const p = e.touches ? e.touches[0] : e;
-        return { x: (p.clientX - r.left) * (canvas.width / r.width), y: (p.clientY - r.top) * (canvas.height / r.height) };
-    };
-    const start = e => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
-    const move = e => { if (!drawing) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); drawn = true; e.preventDefault(); };
-    const end = () => { drawing = false; };
-    canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move);
-    window.addEventListener('mouseup', end);
-    canvas.addEventListener('touchstart', start, { passive: false });
-    canvas.addEventListener('touchmove', move, { passive: false });
-    canvas.addEventListener('touchend', end);
-    document.getElementById('sig-clear').addEventListener('click', () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height); drawn = false;
-    });
-    document.getElementById('issue-form').addEventListener('submit', () => {
-        document.getElementById('signature_data').value = drawn ? canvas.toDataURL('image/png') : '';
-    });
 })();
 </script>
 @endpush

@@ -25,7 +25,7 @@ class CertificateSignatureImageTest extends TestCase
         return 'data:image/png;base64,'.$b64;
     }
 
-    public function test_issue_with_drawn_signature_stores_image(): void
+    public function test_issue_ignores_removed_signature_input(): void
     {
         Storage::fake('local');
         $c = $this->make();
@@ -35,11 +35,11 @@ class CertificateSignatureImageTest extends TestCase
         ])->assertRedirect();
         $c->refresh();
         $this->assertSame('Terbit',$c->status);
-        $this->assertNotNull($c->signature_image);
-        Storage::disk('local')->assertExists($c->signature_image);
+        $this->assertNull($c->signature_image);
+        $this->assertSame([], Storage::disk('local')->allFiles());
     }
 
-    public function test_issue_rejects_invalid_signature_data(): void
+    public function test_issue_ignores_obsolete_malformed_signature_data(): void
     {
         Storage::fake('local');
         $c = $this->make();
@@ -48,6 +48,32 @@ class CertificateSignatureImageTest extends TestCase
             'signature_data'=>'data:image/png;base64,NOT-BASE64!!!',
         ]);
         $this->assertNull($c->fresh()->signature_image);
+        $this->assertSame('Terbit', $c->fresh()->status);
+    }
+
+    public function test_historical_signature_is_preserved_but_never_rendered(): void
+    {
+        Storage::fake('local');
+        $path = 'signatures/historical.png';
+        $binary = base64_decode(explode(',', $this->pngData())[1]);
+        Storage::disk('local')->put($path, $binary);
+        $c = $this->make();
+        $c->update(['signature_image'=>$path, 'signature_text'=>'Historical signature']);
+        $this->actingAs(User::factory()->create())->post(route('certificates.issue', $c), [
+            'number'=>'800/HISTORY/2026', 'signatory_name'=>'Pejabat Fiktif', 'signatory_title'=>'Jabatan Fiktif',
+            'signature_data'=>['obsolete input is not validated'],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $c->refresh();
+        $this->assertSame($path, $c->signature_image);
+        $this->assertSame('Historical signature', $c->signature_text);
+        $this->assertSame($binary, Storage::disk('local')->get($path));
+        $html = view('certificates.pdf', ['certificate'=>$c])->render();
+        $dom = new \DOMDocument(); @$dom->loadHTML($html); $xpath = new \DOMXPath($dom);
+        $this->assertSame(2, $xpath->query('//img')->length);
+        $this->assertSame(2, $xpath->query('//img[@class="template-bg"]')->length);
+        $this->assertSame(1, $xpath->query('//div[@class="barcode-reserved" and not(*) and not(text())]')->length);
+        $this->assertStringNotContainsString('Historical signature', $html);
+        $this->assertStringNotContainsString(base64_encode($binary), $html);
     }
 
     public function test_issue_without_signature_data_still_works(): void

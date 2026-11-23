@@ -10,7 +10,7 @@ class CertificateIssuanceDemoTest extends TestCase {
   $c=$this->c();
   $c->update(['signatory_name'=>'Legacy default name','signatory_title'=>'Legacy default title']);
   $this->actingAs(User::factory()->create());
-  $response=$this->get(route('certificates.show',$c))->assertOk()->assertDontSee('name="signature_text"',false)->assertDontSee('Teks tanda tangan demo');
+  $response=$this->get(route('certificates.show',$c))->assertOk()->assertDontSee('name="signature_text"',false)->assertDontSee('Teks tanda tangan demo')->assertDontSee('sig-pad')->assertDontSee('sig-clear')->assertDontSee('Canvas opsional')->assertDontSee('signature_data')->assertDontSee('toDataURL')->assertSee('belum menggunakan TTE tersertifikasi');
   $dom=new \DOMDocument(); @$dom->loadHTML($response->getContent()); $xpath=new \DOMXPath($dom);
   foreach (['signatory_name','signatory_title'] as $field) {
    $input=$xpath->query('//form[@id="issue-form"]//input[@name="'.$field.'"]')->item(0);

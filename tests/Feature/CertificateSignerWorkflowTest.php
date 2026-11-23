@@ -29,7 +29,7 @@ class CertificateSignerWorkflowTest extends TestCase
         $this->put(route('certificates.evaluation',$c), ['items'=>$items,'evaluation_supervisor'=>'Evaluator Fiktif'])->assertSessionHasNoErrors();
         $this->post(route('certificates.submit',$c))->assertSessionHasNoErrors();
         $this->post(route('certificates.approve',$c))->assertSessionHasNoErrors();
-        $this->get(route('certificates.show',$c))->assertOk()->assertSee('name="signatory_name"',false)->assertSee('name="signatory_title"',false)->assertSee('bukan TTE tersertifikasi');
+        $this->get(route('certificates.show',$c))->assertOk()->assertSee('name="signatory_name"',false)->assertSee('name="signatory_title"',false)->assertSee('belum menggunakan TTE tersertifikasi');
         $this->post(route('certificates.issue',$c), ['number'=>'800/TEST/2026','signature_text'=>'Teks Demo Fiktif'])->assertSessionHasErrors(['signatory_name','signatory_title']);
         $this->assertSame('Disetujui',$c->fresh()->status);
         $this->assertNull($c->fresh()->number);
