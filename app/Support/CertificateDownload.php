@@ -14,7 +14,7 @@ class CertificateDownload
         if ($name === '') {
             $name = self::safeName($certificate->participant?->name);
         }
-        $filename = 'sertifikat magang ('.($name !== '' ? $name : 'Peserta').').pdf';
+        $filename = 'Sertifikat Magang Diskominfotik '.($name !== '' ? $name : 'Peserta').'.pdf';
         // Symfony emits filename* for Unicode and requires a safe ASCII fallback.
         $fallback = preg_replace('/[^\x20-\x7E]|%/', '_', Str::ascii($filename));
 

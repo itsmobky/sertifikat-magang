@@ -30,7 +30,7 @@ class CertificateFilenameTest extends TestCase
     {
         $participant = Participant::create(['name' => $current, 'student_id' => 'FN-1', 'email' => 'filename@example.test', 'institution' => 'Kampus', 'major' => 'TI', 'unit' => 'Unit', 'start_date' => '2026-01-01', 'end_date' => '2026-03-01']);
         $certificate = Certificate::create(['participant_id' => $participant->id, 'reference_code' => 'REF-FILENAME', 'status' => 'Terbit', 'participant_name' => $snapshot, 'number' => '123/MAGANG/2026']);
-        $filename = 'sertifikat magang ('.$expected.').pdf';
+        $filename = 'Sertifikat Magang Diskominfotik '.$expected.'.pdf';
         $public = $this->get(route('verification.pdf', $certificate->reference_code));
         $public->assertOk()->assertHeader('Content-Type', 'application/pdf');
         $header = $public->headers->get('Content-Disposition');
