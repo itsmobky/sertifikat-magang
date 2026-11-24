@@ -73,7 +73,10 @@ return view('certificates.index', ['certificates' => $q->latest()->paginate(15)-
         $dompdf->loadHtml($html, 'UTF-8');
         $dompdf->setPaper('A4', 'landscape');
         $dompdf->render();
-        return response()->streamDownload(fn () => print($dompdf->output()), 'sertifikat-'.$certificate->reference_code.'.pdf', ['Content-Type' => 'application/pdf']);
+        return response()->streamDownload(fn () => print($dompdf->output()), null, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => \App\Support\CertificateDownload::disposition($certificate),
+        ]);
     }
 
     public function submit(Request $r, Certificate $certificate)

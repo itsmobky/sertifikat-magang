@@ -47,12 +47,11 @@ class VerificationController extends Controller
         $pdf->setPaper('A4', 'landscape');
         $pdf->render();
 
-        $filename = 'sertifikat-'.($certificate->number ? str_replace('/', '-', $certificate->number) : $certificate->reference_code).'.pdf';
         $disposition = $request->boolean('inline') ? 'inline' : 'attachment';
 
         return response($pdf->output(), 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => $disposition.'; filename="'.$filename.'"',
+            'Content-Disposition' => \App\Support\CertificateDownload::disposition($certificate, $disposition),
         ]);
     }
 }
