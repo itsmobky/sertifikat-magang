@@ -82,7 +82,7 @@ class OfficialContentTest extends TestCase
         $pdf->setBasePath(public_path()); $pdf->loadHtml($html,'UTF-8'); $pdf->setPaper('A4','landscape'); $pdf->render();
         $this->assertSame(2,$pdf->getCanvas()->get_page_count());
         if ($path=getenv('OFFICIAL_PDF_ARTIFACT')) file_put_contents($path,$pdf->output());
-        foreach (['font-size: 18px', 'font-size: 16px', 'diskominfotik.banjarmasinkota.go.id', 'diskominfotik@banjarmasin.go.id', 'contact-globe.png', 'contact-envelope.png'] as $text) $this->assertStringContainsString($text, $html);
+        foreach (['font-size: 19px', 'font-size: 17px', '.participant-content{position:absolute;top:43%;left:20%;width:72%}', '.identity-rows .label{width:24%}', '.identity-rows td{padding:0;vertical-align:top}', '.desc{margin-top:1mm;', '.official-number{position:absolute;top:35.8%;left:20%;right:20%;text-align:center;font-size:12.5pt}', '.declaration{position:absolute;top:40%;', 'diskominfotik.banjarmasinkota.go.id', 'diskominfotik@banjarmasin.go.id', 'contact-globe.png', 'contact-envelope.png'] as $text) $this->assertStringContainsString($text, $html);
         // In-memory stress fixture: never change the issued participant snapshot.
         $long = clone $c;
         $long->participant_name = 'Muhammad Abdurrahman Pratama Wiranegara Putra Banjarmasin';

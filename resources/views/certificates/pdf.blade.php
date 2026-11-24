@@ -64,9 +64,9 @@ body{font-family:'Crimson Text',Georgia,serif;color:#1f2937}
  */
 
 /* ===== Halaman 1: sertifikat ===== */
-.declaration{position:absolute;top:39%;left:20%;width:68%;text-align:center;font-size:14px;line-height:1;color:#1f2937}
-.participant-content{position:absolute;top:43%;left:20%;width:67%}
-.desc{margin-top:1mm;text-align:center;font-size: 16px;line-height:1.05}
+.declaration{position:absolute;top:40%;left:20%;width:68%;text-align:center;font-size:14px;line-height:1;color:#1f2937}
+.participant-content{position:absolute;top:43%;left:20%;width:72%}
+.desc{margin-top:1mm;text-align:center;font-size: 17px;line-height:1.05}
 .desc b{font-weight:bold;color:#0f172a}
 .sign{position:absolute;left:66%;top:75%;width:24%;text-align:center;font-size:12.5pt;line-height:1}
 .sign .barcode-reserved{height:16mm;margin:1.5mm 0 1mm}
@@ -83,7 +83,7 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
 .h2sign{position:absolute;right:11%;top:68%;width:26%;text-align:center;font-size:12.5pt;line-height:1}
 .h2sign .role{margin-bottom:10mm}
 .h2sign .nm{font-weight:bold;text-decoration:underline;color:#0f172a}
-.official-number{position:absolute;top:37%;left:20%;right:20%;text-align:center;font-size:11pt}
+.official-number{position:absolute;top:35.8%;left:20%;right:20%;text-align:center;font-size:12.5pt}
 .official-biodata{position:absolute;top:21%;left:18%;width:70%;font-size:9pt;line-height:1}
 .official-group,.official-indicators{position:absolute;border-collapse:collapse;font-size:9pt;line-height:.9}
 .official-group th,.official-group td,.official-indicators th,.official-indicators td{border:1px solid #9aa7b8;padding:1mm 1.5mm}
@@ -92,9 +92,9 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
 .official-final{position:absolute;top:58%;left:18%;width:70%;text-align:center;font-size:10pt;line-height:1}
 .official-indicators{top:65%;left:18%;width:70%;font-size:8pt}
 .official-evaluator{position:absolute;top:86%;left:18%;width:70%;font-size:8pt}
-.identity-rows{margin-left:4.4776%;width:95.5224%;border-collapse:collapse;font-size: 18px;line-height:1}
+.identity-rows{margin-left:4.4776%;width:95.5224%;border-collapse:collapse;font-size: 19px;line-height:1}
 .identity-rows td{padding:0;vertical-align:top}
-.identity-rows .label{width:32%}
+.identity-rows .label{width:24%}
 .identity-rows .separator{width:3%}
 .contacts{position:absolute;top:79%;left:22%;width:42%;font-family:DejaVu Sans,sans-serif;font-size:7.5pt;line-height:1.1}
 .contacts table{width:100%;border-collapse:collapse}
