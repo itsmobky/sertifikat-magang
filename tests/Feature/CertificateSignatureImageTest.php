@@ -69,7 +69,7 @@ class CertificateSignatureImageTest extends TestCase
         $this->assertSame($binary, Storage::disk('local')->get($path));
         $html = view('certificates.pdf', ['certificate'=>$c])->render();
         $dom = new \DOMDocument(); @$dom->loadHTML($html); $xpath = new \DOMXPath($dom);
-        $this->assertSame(5, $xpath->query('//img')->length); // Two backgrounds plus three contact icons, never a signature.
+        $this->assertSame(8, $xpath->query('//img')->length); // Two backgrounds plus three contact icons per page, never a signature.
         $this->assertSame(2, $xpath->query('//img[@class="template-bg"]')->length);
         $this->assertSame(1, $xpath->query('//div[@class="barcode-reserved" and not(*) and not(text())]')->length);
         $this->assertStringNotContainsString('Historical signature', $html);

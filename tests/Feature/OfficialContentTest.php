@@ -87,6 +87,32 @@ class OfficialContentTest extends TestCase
         }
     }
 
+    public function test_back_contacts_match_front_text_and_embedded_icons_for_both_versions(): void
+    {
+        foreach ([1, 2] as $version) {
+            $certificate = new Certificate(['content_version'=>$version, 'status'=>'Terbit']);
+            $before = $certificate->getAttributes();
+            $html = view('certificates.pdf', compact('certificate'))->render();
+            $dom = new \DOMDocument(); @$dom->loadHTML('<?xml encoding="UTF-8">'.$html);
+            $xpath = new \DOMXPath($dom);
+            $contacts = $xpath->query('//section//div[contains(concat(" ",normalize-space(@class)," ")," contacts ")]');
+            $this->assertSame(2, $contacts->length);
+            $this->assertSame($contacts->item(0)->textContent, $contacts->item(1)->textContent);
+            foreach (['Jalan RE. Martadinata No. 1 Gedung B Lantai Dasar Banjarmasin Kode Pos 70111', 'diskominfotik.banjarmasinkota.go.id', 'diskominfotik@banjarmasin.go.id'] as $text) {
+                $this->assertStringContainsString($text, $contacts->item(1)->textContent);
+            }
+            $frontIcons = $xpath->query('.//img', $contacts->item(0));
+            $backIcons = $xpath->query('.//img', $contacts->item(1));
+            $this->assertSame(3, $backIcons->length);
+            foreach (['location', 'globe', 'envelope'] as $i=>$icon) {
+                $this->assertSame('contact-'.$icon.'.png', $backIcons->item($i)->getAttribute('alt'));
+                $this->assertSame($frontIcons->item($i)->getAttribute('src'), $backIcons->item($i)->getAttribute('src'));
+                $this->assertStringStartsWith('data:image/png;base64,', $backIcons->item($i)->getAttribute('src'));
+            }
+            $this->assertSame($before, $certificate->getAttributes());
+        }
+    }
+
     public function test_back_identity_font_is_twelve_points_without_changing_other_typography(): void
     {
         $html = view('certificates.pdf', ['certificate'=>new Certificate(['content_version'=>2])])->render();
