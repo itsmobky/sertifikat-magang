@@ -87,6 +87,20 @@ class OfficialContentTest extends TestCase
         }
     }
 
+    public function test_back_identity_font_is_twelve_points_without_changing_other_typography(): void
+    {
+        $html = view('certificates.pdf', ['certificate'=>new Certificate(['content_version'=>2])])->render();
+        foreach ([
+            '.back-identity{width:100%;border-collapse:collapse;font-size:12pt;line-height:1;margin-bottom:3mm}',
+            '.h2title{text-align:center;font-size:28pt;',
+            '.h2sub{text-align:center;font-size:12pt;',
+            'table.nilai{width:100%;border-collapse:collapse;font-size:12.5pt;',
+            '.official-group,.official-indicators{width:100%;border-collapse:collapse;font-size:9pt;',
+            '.official-indicators{font-size:8pt}',
+            '.identity-rows{margin-left:4.4776%;width:95.5224%;border-collapse:collapse;font-size: 19px;',
+        ] as $rule) $this->assertStringContainsString($rule, $html);
+    }
+
     public function test_official_manual_issue_and_pdf(): void
     {
         $p=Participant::create(['name'=>'Peserta Fiktif Resmi','student_id'=>'FIXTURE-2026','birth_place'=>'Banjarmasin','birth_date'=>'2005-03-02','institution'=>'Universitas Fiktif','major'=>'Teknik Informatika','unit'=>'Bidang Fiktif','email'=>'fixture@example.test','start_date'=>'2026-01-01','end_date'=>'2026-03-01','completed_at'=>now()]);

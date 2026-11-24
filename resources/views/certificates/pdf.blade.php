@@ -76,7 +76,7 @@ body{font-family:'Crimson Text',Georgia,serif;color:#1f2937}
 .back-flow{position:absolute;top:12%;left:18%;width:70%}
 .h2title{text-align:center;font-size:28pt;line-height:1;font-weight:bold;letter-spacing:.5px;color:#075B9F}
 .h2sub{text-align:center;font-size:12pt;line-height:1;color:#444;margin-bottom:3mm}
-.back-identity{width:100%;border-collapse:collapse;font-size:10pt;line-height:1;margin-bottom:3mm}
+.back-identity{width:100%;border-collapse:collapse;font-size:12pt;line-height:1;margin-bottom:3mm}
 .back-identity td{padding:0;vertical-align:top}
 .back-identity .label{width:24%}.back-identity .separator{width:3%}
 table.nilai{width:100%;border-collapse:collapse;font-size:12.5pt;line-height:1}
