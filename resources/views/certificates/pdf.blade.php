@@ -73,25 +73,24 @@ body{font-family:'Crimson Text',Georgia,serif;color:#1f2937}
 .sign .nm{font-weight:bold;text-decoration:underline;color:#0f172a}
 
 /* ===== Halaman 2: lampiran nilai ===== */
-.h2title{position:absolute;top:13.2%;left:18%;right:12%;text-align:center;font-size:19pt;line-height:1;font-weight:bold;letter-spacing:.5px;color:#075B9F}
-.h2sub{position:absolute;top:18.6%;left:18%;right:12%;text-align:center;font-size:11.5pt;line-height:1;color:#444}
-table.nilai{position:absolute;top:23.5%;left:18%;right:13%;width:69%;border-collapse:collapse;font-size:12.5pt;line-height:1}
+.back-flow{position:absolute;top:12%;left:18%;width:70%}
+.h2title{text-align:center;font-size:28pt;line-height:1;font-weight:bold;letter-spacing:.5px;color:#075B9F}
+.h2sub{text-align:center;font-size:12pt;line-height:1;color:#444;margin-bottom:3mm}
+.back-identity{width:100%;border-collapse:collapse;font-size:10pt;line-height:1;margin-bottom:3mm}
+.back-identity td{padding:0;vertical-align:top}
+.back-identity .label{width:24%}.back-identity .separator{width:3%}
+table.nilai{width:100%;border-collapse:collapse;font-size:12.5pt;line-height:1}
 table.nilai th,table.nilai td{border:1px solid #9aa7b8;padding:2.4mm 3mm;text-align:left}
 table.nilai th{background:rgba(7,91,159,.10);color:#075B9F;font-size:11pt;letter-spacing:.5px;text-transform:uppercase}
 table.nilai td.num,table.nilai th.num{text-align:center;width:12mm}
 table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
-.h2sign{position:absolute;right:11%;top:68%;width:26%;text-align:center;font-size:12.5pt;line-height:1}
-.h2sign .role{margin-bottom:10mm}
-.h2sign .nm{font-weight:bold;text-decoration:underline;color:#0f172a}
 .official-number{position:absolute;top:35.8%;left:20%;right:20%;text-align:center;font-size:12.5pt}
-.official-biodata{position:absolute;top:21%;left:18%;width:70%;font-size:9pt;line-height:1}
-.official-group,.official-indicators{position:absolute;border-collapse:collapse;font-size:9pt;line-height:.9}
+.score-columns{width:100%;border-collapse:collapse}.score-columns>tbody>tr>td{width:49%;vertical-align:top;padding:0}.score-columns>tbody>tr>td.score-gap{width:2%}
+.official-group,.official-indicators{width:100%;border-collapse:collapse;font-size:9pt;line-height:.9}
 .official-group th,.official-group td,.official-indicators th,.official-indicators td{border:1px solid #9aa7b8;padding:1mm 1.5mm}
 .official-group th,.official-indicators th{background:#edf3f8;color:#075B9F}
-.official-group{top:28%;width:34%}.prestasi{left:18%}.etos{left:54%}
-.official-final{position:absolute;top:58%;left:18%;width:70%;text-align:center;font-size:10pt;line-height:1}
-.official-indicators{top:65%;left:18%;width:70%;font-size:8pt}
-.official-evaluator{position:absolute;top:86%;left:18%;width:70%;font-size:8pt}
+.official-final{margin:2mm 0;text-align:center;font-size:10pt;line-height:1}
+.official-indicators{font-size:8pt}
 .identity-rows{margin-left:4.4776%;width:95.5224%;border-collapse:collapse;font-size: 19px;line-height:1}
 .identity-rows td{padding:0;vertical-align:top}
 .identity-rows .label{width:24%}
@@ -151,8 +150,16 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
     <img class="template-bg" src="{{ $bg2 }}">
     <div class="content">
 
-        <div class="h2title">LAMPIRAN NILAI EVALUASI MAGANG</div>
-        <div class="h2sub">Lampiran sertifikat nomor {{ $certificate->number ?: '(akan diisi saat penerbitan)' }} a.n. {{ $certificate->participant_name }}</div>
+        <div class="back-flow">
+        <div class="h2title">DAFTAR NILAI</div>
+        <div class="h2sub">PRAKTIK KERJA LAPANGAN (PKL)/MAGANG</div>
+        <table class="back-identity">
+            <tr><td class="label">Nama</td><td class="separator">:</td><td><b>{{ $certificate->participant_name }}</b></td></tr>
+            <tr><td class="label">NIS/NIM/NPM</td><td class="separator">:</td><td>{{ $certificate->participant_student_id }}</td></tr>
+            <tr><td class="label">Sekolah/Universitas</td><td class="separator">:</td><td>{{ $certificate->participant_institution }}</td></tr>
+            <tr><td class="label">Jurusan/Prodi</td><td class="separator">:</td><td>{{ $certificate->participant_major }}</td></tr>
+            <tr><td class="label">Penempatan</td><td class="separator">:</td><td>{{ $certificate->participant_unit }}</td></tr>
+        </table>
 
         @if($official)
         @include('certificates.official-tables')
@@ -184,13 +191,8 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
             </tbody>
         </table>
 
-        <div class="h2sign">
-            <div class="role">Banjarmasin, {{ $fmt($certificate->document_date) }}<br>Evaluator / Pembimbing Lapangan</div>
-            <div class="nm">{{ $certificate->evaluation_supervisor ?? '-' }}</div>
-            <div>@if($certificate->evaluation_supervisor_nip)NIP. {{ $certificate->evaluation_supervisor_nip }}@endif</div>
-        </div>
-
         @endif
+        </div>
 
     </div>
 </section>

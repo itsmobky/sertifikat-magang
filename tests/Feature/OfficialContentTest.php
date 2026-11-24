@@ -52,6 +52,41 @@ class OfficialContentTest extends TestCase
         $this->assertSame($before,$c->fresh()->getAttributes());
     }
 
+    public function test_back_page_uses_snapshot_identity_without_number_or_evaluator_for_both_versions(): void
+    {
+        foreach ([1, 2] as $version) {
+            $c = new Certificate([
+                'content_version'=>$version, 'status'=>'Terbit', 'number'=>'BACK-HIDDEN-123',
+                'participant_name'=>'Snapshot Name', 'participant_student_id'=>'SNAP-ID',
+                'participant_institution'=>'Snapshot School', 'participant_major'=>'Snapshot Major',
+                'participant_unit'=>'Snapshot Placement', 'evaluation_supervisor'=>'Hidden Evaluator',
+                'evaluation_supervisor_nip'=>'HIDDEN-NIP', 'evaluation_items'=>[['name'=>'Archived score','score'=>82]],
+                'evaluation_final'=>82, 'evaluation_predicate'=>'Baik',
+            ]);
+            $before = $c->getAttributes();
+            $html = view('certificates.pdf', ['certificate'=>$c])->render();
+            $dom = new \DOMDocument(); @$dom->loadHTML('<?xml encoding="UTF-8">'.$html); $xpath = new \DOMXPath($dom);
+            $back = $xpath->query('//section')->item(1);
+            $text = $back->textContent;
+            foreach (['DAFTAR NILAI','PRAKTIK KERJA LAPANGAN (PKL)/MAGANG','Nama','NIS/NIM/NPM','Sekolah/Universitas','Jurusan/Prodi','Penempatan','Snapshot Name','SNAP-ID','Snapshot School','Snapshot Major','Snapshot Placement'] as $expected) $this->assertStringContainsString($expected,$text);
+            foreach (['BACK-HIDDEN-123','Lampiran sertifikat nomor','LAMPIRAN NILAI EVALUASI MAGANG','Evaluator','Pembimbing Lapangan','Hidden Evaluator','HIDDEN-NIP'] as $hidden) $this->assertStringNotContainsString($hidden,$text);
+            $this->assertSame(5,$xpath->query('.//table[@class="back-identity"]//tr',$back)->length);
+            if ($version === 2) {
+                $this->assertStringContainsString('BACK-HIDDEN-123',$xpath->query('//section')->item(0)->textContent);
+                $this->assertSame(3,$xpath->query('.//table[contains(@class,"official-group") or @class="official-indicators"]',$back)->length);
+            } else {
+                $this->assertStringContainsString('Archived score',$text);
+                $this->assertStringContainsString('82',$text);
+                $pdf = new \Dompdf\Dompdf(['isRemoteEnabled'=>false,'chroot'=>public_path()]);
+                $pdf->setBasePath(public_path()); $pdf->loadHtml($html,'UTF-8');
+                $pdf->setPaper('A4','landscape'); $pdf->render();
+                $this->assertSame(2,$pdf->getCanvas()->get_page_count());
+                if ($path=getenv('LEGACY_BACK_PDF_ARTIFACT')) file_put_contents($path,$pdf->output());
+            }
+            $this->assertSame($before,$c->getAttributes());
+        }
+    }
+
     public function test_official_manual_issue_and_pdf(): void
     {
         $p=Participant::create(['name'=>'Peserta Fiktif Resmi','student_id'=>'FIXTURE-2026','birth_place'=>'Banjarmasin','birth_date'=>'2005-03-02','institution'=>'Universitas Fiktif','major'=>'Teknik Informatika','unit'=>'Bidang Fiktif','email'=>'fixture@example.test','start_date'=>'2026-01-01','end_date'=>'2026-03-01','completed_at'=>now()]);
