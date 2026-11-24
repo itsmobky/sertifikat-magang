@@ -8,6 +8,6 @@
 <div class="alert info" id="draft-summary">Data peserta akan disalin otomatis saat disimpan.</div>
 <label class="field"><span>Tanggal dokumen</span><input type="date" name="document_date" value="{{ old('document_date') }}" required></label>
 
-<button type="submit" class="primary">Simpan Draft Demo</button></form></div></section>
+<button type="submit" class="primary">Simpan draft</button></form></div></section>
 <script>const pick=document.getElementById('draft-participant');function summary(){document.getElementById('draft-summary').textContent=pick.selectedOptions[0]?.dataset.summary||'Data peserta akan disalin otomatis saat disimpan.';}pick.addEventListener('change',summary);summary();</script>
 @endsection
