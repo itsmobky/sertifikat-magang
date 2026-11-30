@@ -101,7 +101,7 @@
                         </form>
                     @elseif($certificate->status === 'Terbit')
                         @php
-                            $publicUrl = rtrim(config('app.url'), '/').'/verifikasi/t/'.$certificate->access_token;
+                            $publicUrl = rtrim(\App\Models\Setting::getValue('verification_base_url') ?: config('app.url'), '/').'/verifikasi/t/'.$certificate->access_token;
                             $waText = rawurlencode("Sertifikat magang a.n. {$certificate->participant_name} sudah terbit.\nNomor: {$certificate->number}\nVerifikasi dokumen di tautan berikut: {$publicUrl}");
                         @endphp
                         <a class="button" href="{{ route('certificates.pdf', $certificate) }}">Unduh PDF final</a>

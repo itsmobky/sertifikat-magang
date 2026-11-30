@@ -98,6 +98,31 @@ class VerificationQrTest extends TestCase
         $this->assertNull(Setting::getValue('verification_base_url'));
     }
 
+    public function test_issued_admin_share_link_uses_saved_verification_base_url(): void
+    {
+        Setting::updateOrCreate(['key' => 'verification_base_url'], ['value' => 'https://official.example/app']);
+        $participant = Participant::create(['name' => 'Peserta Fiktif', 'student_id' => 'SHARE-1', 'institution' => 'Kampus', 'major' => 'TI', 'unit' => 'Unit', 'email' => 'share@example.test', 'start_date' => '2026-01-01', 'end_date' => '2026-03-01']);
+        $certificate = Certificate::create(['participant_id' => $participant->id, 'status' => 'Terbit', 'access_token' => str_repeat('b', 43), 'reference_code' => 'SHARE-001', 'participant_name' => 'Peserta Fiktif']);
+        $this->actingAs(User::factory()->create(['role' => 'Admin']))
+            ->get(route('certificates.show', $certificate))
+            ->assertOk()
+            ->assertSee('https://official.example/app/verifikasi/t/'.str_repeat('b', 43));
+    }
+
+    public function test_configured_issued_pdf_endpoints_and_revoked_admin_guard(): void
+    {
+        Setting::updateOrCreate(['key' => 'verification_base_url'], ['value' => 'https://official.example']);
+        $participant = Participant::create(['name' => 'Peserta QR', 'student_id' => 'ENDPOINT-1', 'institution' => 'Kampus', 'major' => 'TI', 'unit' => 'Unit', 'email' => 'endpoint@example.test', 'start_date' => '2026-01-01', 'end_date' => '2026-03-01']);
+        $certificate = Certificate::create(['participant_id' => $participant->id, 'status' => 'Terbit', 'access_token' => str_repeat('c', 43), 'reference_code' => 'ENDPOINT-001', 'participant_name' => 'Peserta QR']);
+        $public = $this->get(route('verification.pdf', $certificate->reference_code))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', $public->getContent());
+        $this->actingAs(User::factory()->create(['role' => 'Admin']));
+        $admin = $this->get(route('certificates.pdf', $certificate))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', $admin->streamedContent());
+        $certificate->update(['status' => 'Dicabut']);
+        $this->get(route('certificates.pdf', $certificate))->assertForbidden();
+    }
+
     public function test_officer_can_persist_verification_base_on_existing_template_page(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'Admin']));
