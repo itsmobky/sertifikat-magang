@@ -5,6 +5,9 @@
 |--------------------------------------------------------------------------
 */
 $issued = $certificate->status === 'Terbit';
+$verificationBase = \App\Models\Setting::getValue('verification_base_url');
+$verificationUrl = $issued && $verificationBase && $certificate->access_token ? rtrim($verificationBase, '/').'/verifikasi/t/'.$certificate->access_token : null;
+$qrPng = $verificationUrl ? \App\Support\QrPng::base64($verificationUrl) : null;
 $official = ($certificate->content_version ?? 1) >= 2;
 $items  = \App\Support\Evaluation::normalizeItems($certificate->evaluation_items);
 $pred = $official ? \App\Support\Evaluation::predicate(...) : \App\Support\Evaluation::legacyPredicate(...);
@@ -69,7 +72,7 @@ body{font-family:'Crimson Text',Georgia,serif;color:#1f2937}
 .desc{margin-top:1mm;text-align:center;font-size: 17px;line-height:1.05}
 .desc b{font-weight:bold;color:#0f172a}
 .sign{position:absolute;left:66%;top:75%;width:24%;text-align:center;font-size:12.5pt;line-height:1}
-.sign .barcode-reserved{height:16mm;margin:1.5mm 0 1mm}
+.sign .barcode-reserved{height:16mm;margin:1.5mm 0 1mm}.sign .qr{width:16mm;height:16mm;display:block;margin:0 auto}
 .sign .nm{font-weight:bold;text-decoration:underline;color:#0f172a}
 
 /* ===== Halaman 2: lampiran nilai ===== */
@@ -133,10 +136,10 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
         </table></div>
 
         <div class="sign">
-            <div class="role">Banjarmasin, {{ $fmt($certificate->document_date) }}<br>{{ $signatory['title'] }}</div>
-            {{-- Area barcode sengaja kosong; bukan tanda tangan atau barcode aktif. --}}
-            <div class="barcode-reserved" aria-hidden="true"></div>
+            <div class="role">Banjarmasin, {{ $fmt($certificate->document_date) }}</div>
+            <div class="barcode-reserved">@if($qrPng)<img class="qr" src="data:image/png;base64,{{ $qrPng }}" alt="QR verifikasi publik">@endif</div>
             <div class="nm">{{ $signatory['name'] }}</div>
+            <div class="sign-title">{{ $signatory['title'] }}</div>
             <div>@if($signatory['nip'])NIP. {{ $signatory['nip'] }}@endif</div>
         </div>
 

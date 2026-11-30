@@ -33,6 +33,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::post('/sertifikat/{certificate}/terbitkan', [AdministrationController::class, 'issue'])->name('certificates.issue');
     Route::get('/sertifikat/{certificate}', [AdministrationController::class, 'certificate'])->name('certificates.show');
     Route::get('/persetujuan', [AdministrationController::class, 'approval'])->name('approval');
+    Route::put('/template/verifikasi', [AdministrationController::class, 'updateVerification'])->name('template.verification');
     Route::get('/template', [AdministrationController::class, 'template'])->name('template');
     Route::get('/audit', [AdministrationController::class, 'audit'])->name('audit');
     Route::get('/profile', [AdministrationController::class, 'profile'])->name('profile');
