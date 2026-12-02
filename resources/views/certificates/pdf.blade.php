@@ -5,6 +5,9 @@
 |--------------------------------------------------------------------------
 */
 $issued = $certificate->status === 'Terbit';
+$verificationBase = \App\Models\Setting::getValue('verification_base_url');
+$verificationUrl = $issued && $verificationBase && $certificate->access_token ? rtrim($verificationBase, '/').'/verifikasi/t/'.$certificate->access_token : null;
+$qrPng = $verificationUrl ? \App\Support\QrPng::base64($verificationUrl) : null;
 $official = ($certificate->content_version ?? 1) >= 2;
 $items  = \App\Support\Evaluation::normalizeItems($certificate->evaluation_items);
 $pred = $official ? \App\Support\Evaluation::predicate(...) : \App\Support\Evaluation::legacyPredicate(...);

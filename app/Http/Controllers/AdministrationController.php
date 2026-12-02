@@ -29,6 +29,21 @@ class AdministrationController extends Controller
         return view('admin.approval', ['certificates' => Certificate::with('participant')->where('status', 'Diajukan')->latest()->paginate(15)]);
     }
 
+    public function updateVerification(Request $request)
+    {
+        abort_unless(in_array($request->user()->role, ['Admin', 'Petugas'], true), 403);
+        $data = $request->validate(['verification_base_url' => ['nullable', 'string', 'max:200', 'url:http,https', function ($attribute, $value, $fail) {
+            $parts = parse_url($value);
+            if ($parts === false || array_intersect(['user', 'pass', 'query', 'fragment'], array_keys($parts))) {
+                $fail('URL dasar tidak boleh berisi kredensial, query, atau fragmen.');
+            }
+        }]],
+            ['verification_base_url.url' => 'URL harus berupa alamat http atau https yang valid.']);
+        \App\Models\Setting::updateOrCreate(['key' => 'verification_base_url'], ['value' => rtrim($data['verification_base_url'] ?? '', '/')]);
+
+        return redirect()->route('template')->with('success', 'URL verifikasi disimpan.');
+    }
+
     public function template()
     {
         return view('admin.template', ['identities' => ['Diskominfotik Kota Banjarmasin', 'Sekretariat Diskominfotik Kota Banjarmasin']]);
