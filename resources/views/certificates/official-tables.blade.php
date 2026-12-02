@@ -14,7 +14,7 @@
 </td>
 @endforeach
 </tr></tbody></table>
-<div class="official-final"><b>NILAI AKHIR {{ $certificate->evaluation_final ?? '-' }} | {{ $certificate->evaluation_predicate ?? '-' }}</b><br>Rata-rata dari Nilai Prestasi dan Nilai Etos Kerja</div>
+<div class="official-final"><span class="tag">NILAI AKHIR</span> <b>{{ $certificate->evaluation_final ?? '-' }} | {{ $certificate->evaluation_predicate ?? '-' }}</b><br><span class="note">Rata-rata dari Nilai Prestasi dan Nilai Etos Kerja</span></div>
 <table class="official-indicators"><thead><tr><th>No</th><th>Indikator</th><th>Nilai</th><th>Kwalifikasi</th></tr></thead><tbody>
 @foreach(\App\Support\Evaluation::indicators() as $i=>$row)<tr><td>{{ $i+1 }}</td><td>{{ $row[0] }}</td><td style="white-space:nowrap">{{ $row[1] }}</td><td style="white-space:nowrap">{{ $row[2] }}</td></tr>@endforeach
 </tbody></table>
