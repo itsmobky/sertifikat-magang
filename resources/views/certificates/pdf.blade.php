@@ -77,10 +77,10 @@ body{font-family:Helvetica,sans-serif;color:#1f2937}
 .back-flow{position:absolute;top:11%;left:126pt;width:590pt}
 .h2title{text-align:center;font-size:28pt;line-height:1;font-weight:bold;letter-spacing:.5px;color:#075B9F}
 .h2sub{text-align:center;font-size:12pt;line-height:1.2;color:#444;margin-bottom:3mm}
-.back-identity{width:440pt;margin:2mm 0 3mm 121pt;border-collapse:collapse;font-size:12pt;line-height:1.35}
+.back-identity{width:400pt;margin:1mm 0 2mm 145pt;border-collapse:collapse;font-size:9.5pt;line-height:1.25}
 .back-identity td{padding:0;vertical-align:top}
-.back-identity td:last-child{font-weight:bold;text-transform:uppercase}.back-identity tr:last-child td:last-child{text-transform:none}
-.back-identity .label{width:132pt}.back-identity .separator{width:10pt}
+.back-identity td:last-child{font-weight:bold}
+.back-identity .label{width:115pt}.back-identity .separator{width:10pt}
 table.nilai{width:100%;border-collapse:collapse;font-size:12.5pt;line-height:1}
 table.nilai th,table.nilai td{border:1px solid #9aa7b8;padding:2.4mm 3mm;text-align:left}
 table.nilai th{background:rgba(7,91,159,.10);color:#075B9F;font-size:11pt;letter-spacing:.5px;text-transform:uppercase}
