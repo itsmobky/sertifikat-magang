@@ -24,6 +24,27 @@ Penilaian baru memakai lima komponen Prestasi dan lima komponen Etos Kerja. Hany
 
 Pengujian pengembang: `php artisan test --compact` (SQLite in-memory lewat phpunit.xml; tidak mengubah data mitra). Opsional `OFFICIAL_PDF_ARTIFACT=/path/fixture.pdf` untuk menyimpan hasil PDF fixture fiktif dari `OfficialContentTest`. Pemutakhiran database mitra harus dilakukan dengan cadangan dan perintah migrasi di atas, bukan menyalin database pengembang.
 
+## Data dummy untuk demo (DummyDataSeeder)
+
+Untuk setup demo/mitra dari nol (database kosong), jalankan:
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan db:seed --class=DummyDataSeeder
+```
+
+Catatan penting:
+
+- Seeder hanya membuat **data dummy yang jelas fiktif**: peserta bernama `Dummy Peserta A` dst., NIM/NIS berawalan `DUMMY-`, email `@example.test`, institusi `Universitas Demo`, dan catatan penanda demo. Tidak ada data orang nyata.
+- **Tidak ada akun pengguna yang dibuat seeder.** `DatabaseSeeder` sengaja dikosongkan agar tidak ada kredensial demo bawaan; akun admin/petugas dibuat manual melalui halaman registrasi setelah setup.
+- Cakupan data: satu peserta aktif (belum selesai magang, tanpa sertifikat) dan lima sertifikat untuk setiap status alur persetujuan — `Draft`, `Diajukan`, `Disetujui`, `Terbit`, `Dicabut` — semuanya memakai versi konten template resmi saat ini (versi 2). Sertifikat terbit/cabut memakai nomor contoh, penandatangan dari nilai default pengaturan (bukan nama nyata), nilai evaluasi yang dihitung lewat logika rubrik resmi, serta token tautan berbagi yang dibuat acak saat seeding (bukan nilai tetap).
+- Seeder idempoten: dijalankan ulang, data dummy tidak digandakan. **Jangan** menjalankan seeder ini pada database mitra yang sudah berisi data nyata — untuk pembaruan data mitra, gunakan langkah migrasi pada bagian sebelumnya.
+- File `database.sql` (dump contoh lama) telah dihapus dari repositori. Karena riwayat Git bersifat publik, file tersebut masih dapat ditemukan di commit lama; risiko paparan riwayat ini telah diketahui dan disetujui pemilik repositori.
+
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
