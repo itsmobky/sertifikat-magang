@@ -15,27 +15,35 @@ class DummyDataSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_seeder_creates_dummy_participants_with_all_workflow_statuses_and_no_users(): void
+    public function test_seeder_creates_fictitious_participants_with_all_workflow_statuses_and_no_users(): void
     {
         $this->seed(DummyDataSeeder::class);
 
         // Tidak ada akun pengguna yang di-seed.
         $this->assertSame(0, User::count());
 
-        // Enam peserta dummy; tidak ada data orang nyata.
+        // Enam peserta contoh; tidak ada penanda fiktif eksplisit.
         $this->assertSame(6, Participant::count());
         foreach (Participant::all() as $p) {
-            $this->assertStringStartsWith('Dummy Peserta ', $p->name);
-            $this->assertStringStartsWith('DUMMY-', $p->student_id);
-            $this->assertStringEndsWith('@example.test', $p->email);
-            $this->assertStringContainsString('Universitas Demo', $p->institution);
-            $this->assertStringContainsString('dummy', mb_strtolower($p->notes ?? ''));
+            $this->assertDoesNotMatchRegularExpression('/dummy/i', $p->name);
+            $this->assertMatchesRegularExpression('/^\d{10}$/', $p->student_id);
+            $this->assertMatchesRegularExpression('/@student\.[a-z]+\.ac\.id$/', $p->email);
+            $this->assertDoesNotMatchRegularExpression('/dummy/i', $p->notes ?? '');
+            $this->assertDoesNotMatchRegularExpression('/dummy/i', $p->institution);
+            $this->assertStringNotContainsString('example.test', $p->email);
         }
 
         // Lima sertifikat: satu untuk setiap status alur persetujuan.
         $this->assertSame(5, Certificate::count());
         foreach (['Draft', 'Diajukan', 'Disetujui', 'Terbit', 'Dicabut'] as $status) {
             $this->assertSame(1, Certificate::where('status', $status)->count(), "Status {$status}");
+        }
+
+        // Tidak ada penanda fiktif pada seluruh sertifikat.
+        foreach (Certificate::all() as $c) {
+            foreach ([$c->participant_name, $c->participant_student_id, $c->reference_code, $c->number, $c->revocation_reason] as $field) {
+                $this->assertDoesNotMatchRegularExpression('/dummy/i', (string) $field);
+            }
         }
 
         // Semua sertifikat memakai versi konten template resmi saat ini.
@@ -46,16 +54,24 @@ class DummyDataSeederTest extends TestCase
         $this->assertSame(0, $active->certificates()->count());
         $this->assertFalse((bool) $active->archived);
 
-        // Peserta dummy dengan sertifikat dicabut sudah diarsipkan.
-        $this->assertTrue(Participant::where('student_id', 'DUMMY-006')->where('archived', true)->exists());
+        // Peserta dengan sertifikat dicabut sudah diarsipkan.
+        $this->assertTrue(
+            Participant::where('archived', true)
+                ->whereHas('certificates', fn ($q) => $q->where('status', 'Dicabut'))
+                ->exists()
+        );
     }
 
-    public function test_issued_dummy_certificate_is_complete_and_publicly_verifiable(): void
+    public function test_issued_fictitious_certificate_is_complete_and_publicly_verifiable(): void
     {
         $this->seed(DummyDataSeeder::class);
 
         $issued = Certificate::where('status', 'Terbit')->firstOrFail();
         $this->assertNotNull($issued->number);
+        $this->assertMatchesRegularExpression(
+            '/^800\.1\.12\.8\/\d{4}\/DISKOMINFOTIK\/[IVX]+\/\d{4}$/',
+            (string) $issued->number
+        );
         $this->assertNotNull($issued->issued_at);
         $this->assertNotNull($issued->document_date);
         $this->assertStringStartsWith('CERT-DEMO-', $issued->reference_code);
@@ -65,6 +81,8 @@ class DummyDataSeederTest extends TestCase
         // Penandatangan mengikuti nilai default pengaturan, bukan nama nyata.
         $this->assertSame(Setting::getValue('signatory_name'), $issued->signatory_name);
         $this->assertSame(Setting::getValue('signatory_title'), $issued->signatory_title);
+        $this->assertNotSame('Nama Penandatangan', $issued->signatory_name);
+        $this->assertNotSame('Jabatan Penandatangan', $issued->signatory_title);
 
         // Evaluasi lengkap dan konsisten dengan logika rubrik resmi.
         $this->assertCount(10, $issued->evaluation_items);
@@ -89,6 +107,10 @@ class DummyDataSeederTest extends TestCase
         $revoked = Certificate::where('status', 'Dicabut')->firstOrFail();
         $this->assertNotNull($revoked->revoked_at);
         $this->assertNotNull($revoked->revocation_reason);
+        $this->assertMatchesRegularExpression(
+            '/^800\.1\.12\.8\/\d{4}\/DISKOMINFOTIK\/[IVX]+\/\d{4}$/',
+            (string) $revoked->number
+        );
         $this->get('/verifikasi/'.$revoked->reference_code)
             ->assertOk()
             ->assertSee('Sertifikat dicabut');
