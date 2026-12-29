@@ -13,6 +13,13 @@ Route::get('/verifikasi/t/{token}', [VerificationController::class, 'showByToken
 Route::get('/verifikasi/{reference}/pdf', [VerificationController::class, 'pdf'])->middleware('throttle:30,1')->name('verification.pdf');
 Route::get('/login', fn () => auth()->check() ? redirect()->route('admin.dashboard') : view('auth.login'))->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware(['guest', 'throttle:5,1'])->name('login.store');
+Route::get('/login/otp', [AuthController::class, 'showOtpForm'])->middleware('guest')->name('login.otp.form');
+Route::post('/login/otp', [AuthController::class, 'verifyOtp'])->middleware(['guest', 'throttle:10,1'])->name('login.otp.verify');
+Route::post('/login/otp/resend', [AuthController::class, 'resendOtp'])->middleware(['guest', 'throttle:10,1'])->name('login.otp.resend');
+Route::get('/lupa-password', [AuthController::class, 'showForgotForm'])->middleware('guest')->name('password.otp.request');
+Route::post('/lupa-password', [AuthController::class, 'sendForgotOtp'])->middleware(['guest', 'throttle:10,1'])->name('password.otp.email');
+Route::get('/lupa-password/reset', [AuthController::class, 'showResetForm'])->middleware('guest')->name('password.otp.form');
+Route::post('/lupa-password/reset', [AuthController::class, 'resetPassword'])->middleware(['guest', 'throttle:10,1'])->name('password.otp.reset');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/', [AdministrationController::class, 'dashboard'])->name('admin.dashboard');
