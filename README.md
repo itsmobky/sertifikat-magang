@@ -45,6 +45,18 @@ Catatan penting:
 - File `database.sql` (dump contoh lama) telah dihapus dari repositori. Karena riwayat Git bersifat publik, file tersebut masih dapat ditemukan di commit lama; risiko paparan riwayat ini telah diketahui dan disetujui pemilik repositori.
 
 
+## Login dua langkah dengan OTP (Admin/Petugas)
+
+- Saat `OTP_ENABLED=true`, login Admin/Petugas berlangsung dua langkah di `/login`: langkah 1 email + kata sandi, lalu kode OTP 6 digit dikirim ke email dan dimasukkan pada halaman kedua. Sesi hanya menyimpan ID challenge, bukan kode.
+- Kode berlaku 5 menit, maksimal 5 percobaan salah per kode (setelah itu challenge dinonaktifkan), kirim ulang hanya diizinkan setelah 60 detik, dan maksimal 5 challenge aktif per akun per jam. Kode disimpan sebagai hash, tidak pernah plaintext.
+- Role di luar Admin/Petugas tidak menerima OTP dan tetap login satu langkah.
+- Lupa kata sandi mandiri tersedia dari halaman login: minta kode OTP ke email, lalu atur kata sandi baru (minimal 12 karakter) pada `/lupa-password/reset`. Semua challenge pengguna dinonaktifkan setelah reset dan tindakan tercatat di audit log.
+- Ketika `OTP_ENABLED=false` atau tidak diatur, login kembali satu langkah (perilaku lama) dan alur lupa kata sandi via OTP dinonaktifkan.
+- Jika pengiriman email gagal, login tidak crash: pesan kegagalan ditampilkan dan error dicatat di log; challenge tidak dibuat.
+- Perintah pengembangan `php artisan otp:last` menampilkan kode OTP terakhir hanya di lingkungan lokal (`APP_ENV=local` atau `APP_DEBUG=true`); di production ditolak.
+- Variabel `.env`: `OTP_ENABLED` (`true`/`false`, default `false`). Akun Admin/Petugas tetap dibuat manual (tidak ada registrasi publik untuk fitur ini).
+
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
