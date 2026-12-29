@@ -22,28 +22,35 @@ Route::get('/lupa-password/reset', [AuthController::class, 'showResetForm'])->mi
 Route::post('/lupa-password/reset', [AuthController::class, 'resetPassword'])->middleware(['guest', 'throttle:10,1'])->name('password.otp.reset');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::prefix('admin')->middleware('auth')->group(function () {
-    Route::get('/', [AdministrationController::class, 'dashboard'])->name('admin.dashboard');
-    Route::patch('/peserta/{pesertum}/archive', [ParticipantController::class, 'archive'])->name('peserta.archive');
-    Route::delete('/peserta/{pesertum}', [ParticipantController::class, 'destroy'])->name('peserta.destroy');
-    Route::patch('/peserta/{pesertum}/selesai', [ParticipantController::class, 'complete'])->name('peserta.complete');
-    Route::resource('peserta', ParticipantController::class);
-    Route::get('/sertifikat', [AdministrationController::class, 'certificates'])->name('certificates.index');
-    Route::get('/sertifikat/draft/create', [AdministrationController::class, 'createDraft'])->name('certificates.create');
-    Route::post('/sertifikat/draft', [AdministrationController::class, 'storeDraft'])->name('certificates.store');
-    Route::put('/sertifikat/{certificate}', [AdministrationController::class, 'updateDraft'])->name('certificates.update');
-    Route::get('/sertifikat/{certificate}/preview', [AdministrationController::class, 'preview'])->name('certificates.preview');
-    Route::get('/sertifikat/{certificate}/pdf', [AdministrationController::class, 'pdf'])->name('certificates.pdf');
-    Route::post('/sertifikat/{certificate}/ajukan', [AdministrationController::class, 'submit'])->name('certificates.submit');
-    Route::post('/sertifikat/{certificate}/setujui', [AdministrationController::class, 'approve'])->name('certificates.approve');
-    Route::put('/sertifikat/{certificate}/evaluasi', [AdministrationController::class, 'updateEvaluation'])->name('certificates.evaluation');
-    Route::delete('/sertifikat/{certificate}', [AdministrationController::class, 'destroyCertificate'])->name('certificates.destroy');
-    Route::post('/sertifikat/{certificate}/terbitkan', [AdministrationController::class, 'issue'])->name('certificates.issue');
-    Route::get('/sertifikat/{certificate}', [AdministrationController::class, 'certificate'])->name('certificates.show');
-    Route::get('/persetujuan', [AdministrationController::class, 'approval'])->name('approval');
-    Route::put('/template/verifikasi', [AdministrationController::class, 'updateVerification'])->name('template.verification');
-    Route::get('/template', [AdministrationController::class, 'template'])->name('template');
-    Route::get('/audit', [AdministrationController::class, 'audit'])->name('audit');
-    Route::get('/profile', [AdministrationController::class, 'profile'])->name('profile');
-    Route::put('/profile', [AdministrationController::class, 'updateProfile'])->name('profile.update');
-    Route::put('/password', [AdministrationController::class, 'password'])->middleware('throttle:5,1')->name('password.update');
+    // Kedua role: input/edit peserta, draft, evaluasi, pengajuan, profil.
+    Route::middleware('role:Admin,Petugas')->group(function () {
+        Route::get('/', [AdministrationController::class, 'dashboard'])->name('admin.dashboard');
+        Route::patch('/peserta/{pesertum}/archive', [ParticipantController::class, 'archive'])->name('peserta.archive');
+        Route::patch('/peserta/{pesertum}/selesai', [ParticipantController::class, 'complete'])->name('peserta.complete');
+        Route::resource('peserta', ParticipantController::class)->except(['destroy']);
+        Route::get('/sertifikat', [AdministrationController::class, 'certificates'])->name('certificates.index');
+        Route::get('/sertifikat/draft/create', [AdministrationController::class, 'createDraft'])->name('certificates.create');
+        Route::post('/sertifikat/draft', [AdministrationController::class, 'storeDraft'])->name('certificates.store');
+        Route::put('/sertifikat/{certificate}', [AdministrationController::class, 'updateDraft'])->name('certificates.update');
+        Route::get('/sertifikat/{certificate}/preview', [AdministrationController::class, 'preview'])->name('certificates.preview');
+        Route::get('/sertifikat/{certificate}/pdf', [AdministrationController::class, 'pdf'])->name('certificates.pdf');
+        Route::post('/sertifikat/{certificate}/ajukan', [AdministrationController::class, 'submit'])->name('certificates.submit');
+        Route::put('/sertifikat/{certificate}/evaluasi', [AdministrationController::class, 'updateEvaluation'])->name('certificates.evaluation');
+        Route::get('/sertifikat/{certificate}', [AdministrationController::class, 'certificate'])->name('certificates.show');
+        Route::get('/persetujuan', [AdministrationController::class, 'approval'])->name('approval');
+        Route::get('/profile', [AdministrationController::class, 'profile'])->name('profile');
+        Route::put('/profile', [AdministrationController::class, 'updateProfile'])->name('profile.update');
+        Route::put('/password', [AdministrationController::class, 'password'])->middleware('throttle:5,1')->name('password.update');
+    });
+
+    // Admin saja: hapus, persetujuan, penerbitan, template, audit.
+    Route::middleware('role:Admin')->group(function () {
+        Route::delete('/peserta/{pesertum}', [ParticipantController::class, 'destroy'])->name('peserta.destroy');
+        Route::post('/sertifikat/{certificate}/setujui', [AdministrationController::class, 'approve'])->name('certificates.approve');
+        Route::delete('/sertifikat/{certificate}', [AdministrationController::class, 'destroyCertificate'])->name('certificates.destroy');
+        Route::post('/sertifikat/{certificate}/terbitkan', [AdministrationController::class, 'issue'])->name('certificates.issue');
+        Route::put('/template/verifikasi', [AdministrationController::class, 'updateVerification'])->name('template.verification');
+        Route::get('/template', [AdministrationController::class, 'template'])->name('template');
+        Route::get('/audit', [AdministrationController::class, 'audit'])->name('audit');
+    });
 });

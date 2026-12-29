@@ -82,14 +82,19 @@
                         <form method="POST" action="{{ route('certificates.submit', $certificate) }}" style="display:inline">@csrf
                             <button class="button" type="submit">Ajukan persetujuan</button>
                         </form>
+@if(auth()->user()->role === 'Admin')
                         <form method="POST" action="{{ route('certificates.destroy', $certificate) }}" style="display:inline" onsubmit="return confirm('Hapus draft ini? Tindakan tidak bisa dibatalkan.')">@csrf @method('DELETE')
                             <button class="button danger" type="submit">Hapus draft</button>
                         </form>
+@endif
                     @elseif($certificate->status === 'Diajukan')
+@if(auth()->user()->role === 'Admin')
                         <form method="POST" action="{{ route('certificates.approve', $certificate) }}" style="display:inline">@csrf
                             <button class="button" type="submit">Setujui pengajuan</button>
                         </form>
+@endif
                     @elseif($certificate->status === 'Disetujui')
+@if(auth()->user()->role === 'Admin')
                         <form method="POST" action="{{ route('certificates.issue', $certificate) }}" id="issue-form">@csrf
                             <div class="issue-signer-grid">
 <div class="field"><label>Nomor sertifikat resmi</label><input name="number" maxlength="150" value="{{ old('number') }}" required></div>
@@ -99,6 +104,7 @@
                             </div>
                             <button class="button" type="submit">Terbitkan &amp; unduh PDF</button>
                         </form>
+@endif
                     @elseif($certificate->status === 'Terbit')
                         @php
                             $publicUrl = rtrim(\App\Models\Setting::getValue('verification_base_url') ?: config('app.url'), '/').'/verifikasi/t/'.$certificate->access_token;

@@ -33,7 +33,11 @@ class VerificationQrTest extends TestCase
         $this->put('/admin/template/verifikasi', ['verification_base_url' => 'https://example.test'])->assertRedirect('/login');
         $this->actingAs(User::factory()->create(['role' => 'Viewer']));
         $this->put('/admin/template/verifikasi', ['verification_base_url' => 'https://example.test'])->assertForbidden();
+        // Batch 3: URL verifikasi global kini Admin-only (middleware role).
         $this->actingAs(User::factory()->create(['role' => 'Petugas']));
+        $this->put('/admin/template/verifikasi', ['verification_base_url' => 'https://example.test'])->assertForbidden();
+        $this->assertSame(null, Setting::getValue('verification_base_url'));
+        $this->actingAs(User::factory()->create(['role' => 'Admin']));
         $this->put('/admin/template/verifikasi', ['verification_base_url' => 'https://example.test'])->assertSessionHasNoErrors();
         $this->put('/admin/template/verifikasi', ['verification_base_url' => ''])->assertSessionHasNoErrors();
         $this->assertSame('', Setting::getValue('verification_base_url'));

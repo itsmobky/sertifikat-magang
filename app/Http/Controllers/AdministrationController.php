@@ -31,7 +31,6 @@ class AdministrationController extends Controller
 
     public function updateVerification(Request $request)
     {
-        abort_unless(in_array($request->user()->role, ['Admin', 'Petugas'], true), 403);
         $data = $request->validate(['verification_base_url' => ['nullable', 'string', 'max:200', 'url:http,https', function ($attribute, $value, $fail) {
             $parts = parse_url($value);
             if ($parts === false || array_intersect(['user', 'pass', 'query', 'fragment'], array_keys($parts))) {
@@ -104,7 +103,6 @@ return view('certificates.index', ['certificates' => $q->latest()->paginate(15)-
 
     public function submit(Request $r, Certificate $certificate)
     {
-        abort_unless(in_array($r->user()->role ?? '', ['Admin', 'Petugas'], true), 403);
         abort_unless($certificate->status === 'Draft', 403);
         if (! $certificate->participant?->isCompleted()) {
             return back()->withErrors(['submit' => 'Peserta belum menyelesaikan magang. Tandai selesai terlebih dahulu.']);
@@ -116,7 +114,6 @@ return view('certificates.index', ['certificates' => $q->latest()->paginate(15)-
 
     public function approve(Request $r, Certificate $certificate)
     {
-        abort_unless(in_array($r->user()->role ?? '', ['Admin', 'Petugas'], true), 403);
         abort_unless($certificate->status === 'Diajukan', 403);
         $certificate->update(['status' => 'Disetujui']);
         AuditLog::record('Setujui sertifikat', $certificate, 'Pengajuan disetujui, siap diterbitkan.');
@@ -155,7 +152,6 @@ return view('certificates.index', ['certificates' => $q->latest()->paginate(15)-
 
     public function destroyCertificate(Request $r, Certificate $certificate)
     {
-        abort_unless(in_array($r->user()->role ?? '', ['Admin', 'Petugas'], true), 403);
         abort_unless($certificate->status === 'Draft', 403);
         AuditLog::record('Hapus draft', $certificate, 'Draft dihapus sebelum diterbitkan.');
         $certificate->delete();
@@ -164,7 +160,6 @@ return view('certificates.index', ['certificates' => $q->latest()->paginate(15)-
 
     public function issue(Request $r, Certificate $certificate)
     {
-        abort_unless(in_array($r->user()->role ?? '', ['Admin', 'Petugas'], true), 403);
         abort_unless($certificate->status === 'Disetujui', 403);
         if (! $certificate->participant?->isCompleted()) {
             return back()->withErrors(['issue' => 'Peserta belum menyelesaikan magang. Tandai selesai terlebih dahulu.']);
