@@ -174,4 +174,51 @@ class OfficialContentTest extends TestCase
         $this->post(route('certificates.issue',$other),$sign+['number'=>$c->number])->assertSessionHasErrors('number');
         $this->assertSame('Disetujui',$other->fresh()->status);
     }
+
+    public function test_front_page_has_no_stray_rule_or_orphan_period_artifacts(): void
+    {
+        // The completion sentence must keep its final period glued to the predicate inside an
+        // unbreakable span, so it can never wrap alone into a floating dot near the date line.
+        $certificate = new Certificate([
+            'content_version'=>2, 'status'=>'Terbit', 'evaluation_predicate'=>'Baik Sekali',
+            'participant_unit'=>'Bidang Pengelolaan Teknologi Informasi dan Persandian',
+        ]);
+        $html = view('certificates.pdf', ['certificate'=>$certificate])->render();
+        $this->assertStringNotContainsString('<hr', $html);
+        $this->assertStringContainsString('<span class="predicate"><b>', $html);
+        // The period sits INSIDE the bold element, so dompdf cannot break between it and the predicate.
+        $this->assertStringContainsString('.</b></span>', $html);
+        $this->assertStringNotContainsString('</b>.</span>', $html);
+        $this->assertStringContainsString('.predicate{white-space:nowrap}', $html);
+    }
+
+    public function test_page2_contacts_are_positioned_in_bottom_left_footer(): void
+    {
+        $certificate = new Certificate(['content_version'=>2, 'status'=>'Terbit']);
+        $html = view('certificates.pdf', ['certificate'=>$certificate])->render();
+        $dom = new \DOMDocument(); @$dom->loadHTML('<?xml encoding="UTF-8">'.$html);
+        $xpath = new \DOMXPath($dom);
+        $sections = $xpath->query('//section');
+        $this->assertSame(2, $sections->length);
+        $front = $xpath->query('.//div[contains(concat(" ",normalize-space(@class)," ")," contacts ")]', $sections->item(0));
+        $back  = $xpath->query('.//div[contains(concat(" ",normalize-space(@class)," ")," contacts ")]', $sections->item(1));
+        // Contacts appear exactly once per page.
+        $this->assertSame(1, $front->length);
+        $this->assertSame(1, $back->length);
+        // Page 1 keeps its approved position untouched; page 2 gets the bottom-left footer class.
+        $this->assertStringNotContainsString('contacts-page2', $front->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('contacts-page2', $back->item(0)->getAttribute('class'));
+        $this->assertStringContainsString('.contacts-page2{', $html);
+        $this->assertMatchesRegularExpression('/\.contacts-page2\{[^}]*bottom:\s*\d/', $html);
+        $this->assertMatchesRegularExpression('/\.contacts-page2\{[^}]*left:\s*\d/', $html);
+        // Contact text and icons remain identical on both pages.
+        $this->assertSame($front->item(0)->textContent, $back->item(0)->textContent);
+        $this->assertSame(3, $xpath->query('.//img', $back->item(0))->length);
+        // Real render still yields exactly two landscape pages.
+        $pdf = new \Dompdf\Dompdf(['isRemoteEnabled'=>false,'chroot'=>public_path()]);
+        $pdf->setBasePath(public_path()); $pdf->loadHtml($html,'UTF-8');
+        $pdf->setPaper('A4','landscape'); $pdf->render();
+        $this->assertSame(2, $pdf->getCanvas()->get_page_count());
+        if ($path=getenv('AFTER_PDF_ARTIFACT')) file_put_contents($path, $pdf->output());
+    }
 }

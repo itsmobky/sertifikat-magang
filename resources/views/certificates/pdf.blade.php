@@ -69,6 +69,8 @@ body{font-family:Helvetica,sans-serif;color:#1f2937}
 .identity-rows .separator{width:12pt}
 .desc{position:absolute;top:339pt;left:172pt;width:497pt;text-align:center;font-size:10pt;line-height:1.45}
 .desc b{font-weight:bold;color:#0f172a}
+/* Jaga titik penutup kalimat menempel pada predikat agar tidak pernah yatim di baris baru. */
+.predicate{white-space:nowrap}
 .participant-content{position:absolute;top:43%;left:20%;width:72%}
 .participant-content .identity-rows{position:static;margin:0;width:100%}
 .identity-rows .label{width:24%}
@@ -107,6 +109,8 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
 .contacts td{vertical-align:top;padding:0 0 1.5mm}
 .contacts .icon{width:5mm;padding-right:1.5mm}
 .contacts img{width:3.5mm;height:3.5mm}
+/* Halaman 2 saja: kontak di pojok kiri bawah, tidak menumpuk tabel rubrik. */
+.contacts-page2{top:auto;bottom:3%;left:4%}
 </style>
 </head>
 <body>
@@ -128,7 +132,7 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
         </table>
         <div class="desc">
             Telah mengikuti dan menyelesaikan Praktik Kerja Lapangan (PKL)/Magang pada <b>{{ $certificate->participant_unit }}</b>,
-            periode <b>{{ $period }}</b> dengan hasil <b>{{ $certificate->evaluation_predicate ?? '-' }}</b>.
+            periode <b>{{ $period }}</b> dengan hasil <span class="predicate"><b>{{ $certificate->evaluation_predicate ?? '-' }}.</b></span>
         </div>
         </div>
         <div class="contacts"><table>
@@ -200,7 +204,7 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
         @endif
         </div>
 
-        <div class="contacts"><table>
+        <div class="contacts contacts-page2"><table>
             <tr><td class="icon"><img src="{{ $embedImage(public_path('assets/certificates/contact-location.png')) }}" alt="contact-location.png"></td><td>Jalan RE. Martadinata No. 1 Gedung B Lantai Dasar Banjarmasin Kode Pos 70111</td></tr>
             <tr><td class="icon"><img src="{{ $embedImage(public_path('assets/certificates/contact-globe.png')) }}" alt="contact-globe.png"></td><td>diskominfotik.banjarmasinkota.go.id</td></tr>
             <tr><td class="icon"><img src="{{ $embedImage(public_path('assets/certificates/contact-envelope.png')) }}" alt="contact-envelope.png"></td><td>diskominfotik@banjarmasin.go.id</td></tr>
