@@ -39,7 +39,14 @@ class AdministrationController extends Controller
             }
         }]],
             ['verification_base_url.url' => 'URL harus berupa alamat http atau https yang valid.']);
-        \App\Models\Setting::updateOrCreate(['key' => 'verification_base_url'], ['value' => rtrim($data['verification_base_url'] ?? '', '/')]);
+        $value = rtrim($data['verification_base_url'] ?? '', '/');
+        $setting = \App\Models\Setting::firstOrNew(['key' => 'verification_base_url']);
+        $old = $setting->value;
+        $setting->value = $value;
+        $setting->save();
+        // Pengaturan global ini mengubah QR pada semua unduhan PDF, sehingga
+        // wajib ter-audit beserta nilai lama -> baru.
+        AuditLog::record('Perbarui URL verifikasi', $setting, ($old !== null && trim((string) $old) !== '' ? $old : '(kosong)').' -> '.($value !== '' ? $value : '(kosong)'));
 
         return redirect()->route('template')->with('success', 'URL verifikasi disimpan.');
     }
@@ -61,6 +68,7 @@ class AdministrationController extends Controller
 
     public function certificates(Request $r)
     {
+        $r->validate(['q' => ['nullable', 'string', 'max:100']]);
         $q = Certificate::with('participant');
         if ($r->filled('q')) {
             $s = $r->string('q')->value();
@@ -169,7 +177,7 @@ return view('certificates.index', ['certificates' => $q->latest()->paginate(15)-
             DB::transaction(function () use ($certificate, $v) {
                 $locked = Certificate::whereKey($certificate->id)->lockForUpdate()->firstOrFail();
                 abort_unless($locked->status === 'Disetujui', 403);
-                $locked->update(['status'=>'Terbit','issued_at'=>now(),'reference_code'=>'CERT-DEMO-'.$locked->id.'-'.str()->upper(str()->random(6)),'access_token'=>str()->random(43),'signatory_name'=>$v['signatory_name'],'signatory_title'=>$v['signatory_title'],'signatory_nip'=>$v['signatory_nip']??null,'number'=>$v['number']]);
+                $locked->update(['status'=>'Terbit','issued_at'=>now(),'reference_code'=>'CERT-DEMO-'.$locked->id.'-'.str()->upper(str()->random(16)),'access_token'=>str()->random(43),'signatory_name'=>$v['signatory_name'],'signatory_title'=>$v['signatory_title'],'signatory_nip'=>$v['signatory_nip']??null,'number'=>$v['number']]);
                 AuditLog::record('Terbitkan sertifikat demo', $locked, 'Penerbitan demo tanpa TTE resmi.');
             });
         } catch (\Illuminate\Database\UniqueConstraintViolationException $exception) {
@@ -207,6 +215,11 @@ return view('admin.audit', ['logs' => $q->latest()->paginate(20)->withQueryStrin
     {
         $u = $r->user();
         $v = $r->validate(['name' => 'required|string|max:150', 'email' => ['required', 'email', 'max:200', Rule::unique('users')->ignore($u->id)]]);
+        // Mengubah email tanpa konfirmasi kata sandi memudahkan pembajakan
+        // sesi untuk memindahkan akun; wajib konfirmasi hanya saat email berubah.
+        if (strcasecmp($v['email'], (string) $u->email) !== 0) {
+            $r->validate(['current_password' => 'required|current_password']);
+        }
         DB::transaction(function () use ($u, $v) {
             $u->update($v);
             AuditLog::record('Ubah profil', $u, 'Data profil diperbarui.');

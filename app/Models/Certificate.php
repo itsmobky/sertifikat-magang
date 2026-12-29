@@ -7,7 +7,45 @@ use Illuminate\Support\Facades\DB;
 
 class Certificate extends Model
 {
-    protected $guarded = ['id'];
+    /**
+     * Fillable eksplisit (sebelumnya $guarded=['id']): mencakup persis kolom
+     * yang ditulis alur aplikasi/seeder. Kolom status/number/access_token
+     * tetap di sini karena memang ditulis via endpoint workflow dan seeder;
+     * unknown attribute kini di-drop diam-diam, bukan error SQL.
+     */
+    protected $fillable = [
+        'participant_id',
+        'reference_code',
+        'number',
+        'status',
+        'issued_at',
+        'revoked_at',
+        'revocation_reason',
+        'replacement_id',
+        'institution_identity',
+        'document_date',
+        'participant_name',
+        'participant_student_id',
+        'participant_institution',
+        'participant_major',
+        'participant_unit',
+        'participant_start_date',
+        'participant_end_date',
+        'participant_birth_place',
+        'participant_birth_date',
+        'signatory_name',
+        'signatory_title',
+        'signatory_nip',
+        'signature_text',
+        'signature_image',
+        'evaluation_supervisor',
+        'evaluation_supervisor_nip',
+        'evaluation_items',
+        'evaluation_final',
+        'evaluation_predicate',
+        'access_token',
+        'content_version',
+    ];
 
     protected function casts(): array
     {

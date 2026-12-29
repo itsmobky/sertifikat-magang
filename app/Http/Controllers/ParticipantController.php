@@ -12,6 +12,7 @@ class ParticipantController extends Controller
 {
     public function index(Request $r)
     {
+        $r->validate(['q' => ['nullable', 'string', 'max:100']]);
         $q = Participant::query();
         if ($s = $r->string('q')->trim()->value()) {
             $q->where(fn ($q) => $q->where('name', 'like', "%$s%")->orWhere('student_id', 'like', "%$s%")->orWhere('institution', 'like', "%$s%"));

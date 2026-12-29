@@ -80,7 +80,7 @@ class RealApplicationTest extends TestCase
         $other = User::factory()->create();
         $this->actingAs($u);
         $this->put('/admin/profile', ['name' => 'Revised', 'email' => $other->email])->assertSessionHasErrors('email');
-        $this->put('/admin/profile', ['name' => 'Revised', 'email' => 'revised@example.test'])->assertRedirect();
+        $this->put('/admin/profile', ['name' => 'Revised', 'email' => 'revised@example.test', 'current_password' => 'password'])->assertRedirect();
         $this->assertDatabaseHas('users', ['id' => $u->id, 'name' => 'Revised']);
         $p = Participant::create($this->data());
         Certificate::create(['participant_id' => $p->id, 'reference_code' => 'GUARD', 'status' => 'Terbit']);
