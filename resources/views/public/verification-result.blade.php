@@ -25,7 +25,11 @@
             ] as $label => $value)
                 <div class="meta-item"><span>{{ $label }}</span><b>{{ $value }}</b></div>
             @endforeach
-        </div>
+
+            @if($certificate->status === 'Dicabut')
+                <div class="meta-item"><span>Alasan pencabutan</span><b>{{ $certificate->revocation_reason ?? '—' }}</b></div>
+            @endif
+            </div>
 
         <div class="alert info">Keaslian dokumen diverifikasi melalui <b>kode referensi</b> pada halaman ini. Tanda tangan elektronik (TTE) resmi <b>belum diterapkan</b> — dokumen ini masih menggunakan tanda tangan spesimen untuk keperluan demo.</div>
 

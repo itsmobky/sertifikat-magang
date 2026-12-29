@@ -132,7 +132,7 @@ class SecurityHardeningTest extends TestCase
     /** Issued reference codes keep the CERT-DEMO-{id}-{random} style with >=16 chars. */
     public function test_issue_reference_code_random_suffix_is_at_least_16_characters(): void
     {
-        $u = \App\Models\User::factory()->create(['role' => 'Petugas']);
+        $u = \App\Models\User::factory()->create(['role' => 'Admin']);
         $c = $this->approvedCertificate();
 
         $this->actingAs($u)

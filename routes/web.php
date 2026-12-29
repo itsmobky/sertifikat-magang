@@ -49,6 +49,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
         Route::post('/sertifikat/{certificate}/setujui', [AdministrationController::class, 'approve'])->name('certificates.approve');
         Route::delete('/sertifikat/{certificate}', [AdministrationController::class, 'destroyCertificate'])->name('certificates.destroy');
         Route::post('/sertifikat/{certificate}/terbitkan', [AdministrationController::class, 'issue'])->name('certificates.issue');
+        Route::post('/sertifikat/{certificate}/cabut', [AdministrationController::class, 'revoke'])->name('certificates.revoke');
         Route::put('/template/verifikasi', [AdministrationController::class, 'updateVerification'])->name('template.verification');
         Route::get('/template', [AdministrationController::class, 'template'])->name('template');
         Route::get('/audit', [AdministrationController::class, 'audit'])->name('audit');

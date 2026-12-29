@@ -186,6 +186,23 @@ return view('certificates.index', ['certificates' => $q->latest()->paginate(15)-
         return view('certificates.show', ['certificate' => $certificate->load(['participant', 'replacement']), 'history' => AuditLog::where('subject_type', 'Certificate')->where('subject_id', $certificate->id)->latest()->get()]);
     }
 
+    public function revoke(Request $r, Certificate $certificate)
+    {
+        // Batch 3: hanya Admin (middleware role) dan hanya sertifikat Terbit.
+        abort_unless($certificate->status === 'Terbit', 403);
+        $v = $r->validate(['revocation_reason' => ['required', 'string', 'max:500']]);
+        DB::transaction(function () use ($certificate, $v) {
+            $locked = Certificate::whereKey($certificate->id)->lockForUpdate()->firstOrFail();
+            // Guard status ulang di dalam lock: double revoke atau sertifikat
+            // yang berubah status bersamaan ditolak tanpa efek samping.
+            abort_unless($locked->status === 'Terbit', 403);
+            $locked->update(['status' => 'Dicabut', 'revoked_at' => now(), 'revocation_reason' => $v['revocation_reason']]);
+            AuditLog::record('Cabut sertifikat', $locked, 'Alasan: '.$v['revocation_reason']);
+        });
+
+        return redirect()->route('certificates.show', $certificate)->with('status', 'Sertifikat dicabut. Tautan verifikasi publik otomatis mati.');
+    }
+
     public function audit(Request $r)
     {
         $q = AuditLog::with('user');

@@ -111,6 +111,22 @@
                             $waText = rawurlencode("Sertifikat magang a.n. {$certificate->participant_name} sudah terbit.\nNomor: {$certificate->number}\nVerifikasi dokumen di tautan berikut: {$publicUrl}");
                         @endphp
                         <a class="button" href="{{ route('certificates.pdf', $certificate) }}">Unduh PDF final</a>
+@if(auth()->user()->role === 'Admin')
+<button class="button danger" type="button" id="revoke-open">Cabut sertifikat</button>
+<dialog id="revoke-dialog">
+<form method="POST" action="{{ route('certificates.revoke', $certificate) }}">@csrf
+<h2 style="margin-top:0">Cabut sertifikat</h2>
+<p>Setelah dicabut, dokumen tidak berlaku dan tautan verifikasi publik (termasuk tautan WhatsApp/token) otomatis mati. Tindakan tercatat pada audit.</p>
+<label class="field"><span>Alasan pencabutan *</span>
+<textarea name="revocation_reason" maxlength="500" required placeholder="Contoh: dokumen diterbitkan dengan data peserta yang salah">{{ old('revocation_reason') }}</textarea>
+</label>
+<div class="actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+<button type="button" id="revoke-cancel">Batal</button>
+<button class="danger" type="submit">Cabut sertifikat</button>
+</div>
+</form>
+</dialog>
+@endif
                         <a class="button primary" href="https://wa.me/?text={{ $waText }}" target="_blank" rel="noopener">Bagikan via WhatsApp</a>
                         <a class="button" href="#" id="copy-link" data-url="{{ $publicUrl }}">Salin tautan</a>
                         <a class="button secondary" href="{{ route('verification.show', $certificate->reference_code) }}" target="_blank" rel="noopener">Halaman verifikasi publik</a>
@@ -182,6 +198,14 @@
         };
         form.addEventListener('input', recalc);
         recalc();
+    }
+
+    const revokeOpen = document.getElementById('revoke-open');
+    const revokeDialog = document.getElementById('revoke-dialog');
+    if (revokeOpen && revokeDialog) {
+        revokeOpen.addEventListener('click', () => revokeDialog.showModal());
+        const cancel = document.getElementById('revoke-cancel');
+        if (cancel) cancel.addEventListener('click', () => revokeDialog.close());
     }
 
 })();
