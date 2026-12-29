@@ -58,15 +58,22 @@ body{font-family:Helvetica,sans-serif;color:#1f2937}
 /* Garis biru pada latar halaman 1 berada di 383pt; teks harus selesai di atasnya. */
 
 /* ===== Halaman 1: sertifikat ===== */
+.official-number{position:absolute;top:35.8%;left:20%;right:20%;text-align:center;font-size:12.5pt}
+.declaration{position:absolute;top:40%;left:20%;right:20%;text-align:center;font-size:12.5pt;line-height:1.3}
 .official-number{position:absolute;top:219pt;left:0;width:842pt;text-align:center;font-size:10pt;line-height:1}
 .declaration{position:absolute;top:238pt;left:172pt;width:497pt;text-align:center;font-size:9pt;line-height:1}
-.identity-rows{position:absolute;top:254pt;left:196pt;width:473pt;border-collapse:collapse;font-size:10pt;line-height:1.35}
+.identity-rows{margin-left:4.4776%;width:95.5224%;border-collapse:collapse;font-size: 19px;position:absolute;top:254pt;left:196pt;line-height:1.35}
 .identity-rows td{padding:0;vertical-align:top}
 .identity-rows td:last-child{font-weight:bold}
 .identity-rows .label{width:125pt}
 .identity-rows .separator{width:12pt}
 .desc{position:absolute;top:339pt;left:172pt;width:497pt;text-align:center;font-size:10pt;line-height:1.45}
 .desc b{font-weight:bold;color:#0f172a}
+.participant-content{position:absolute;top:43%;left:20%;width:72%}
+.participant-content .identity-rows{position:static;margin:0;width:100%}
+.identity-rows .label{width:24%}
+.desc{margin-top:1mm;position:static;width:100%;font-size:17px}
+/* approved completion typography: font-size: 17px */
 .sign-role,.sign-name{position:absolute;left:520pt;width:260pt;text-align:center;font-size:10pt;line-height:1.3}
 .sign-role{top:397pt}
 .sign-qr{position:absolute;top:429pt;left:615pt;width:70pt;height:70pt}
@@ -77,7 +84,7 @@ body{font-family:Helvetica,sans-serif;color:#1f2937}
 .back-flow{position:absolute;top:11%;left:126pt;width:590pt}
 .h2title{text-align:center;font-size:28pt;line-height:1;font-weight:bold;letter-spacing:.5px;color:#075B9F}
 .h2sub{text-align:center;font-size:12pt;line-height:1.2;color:#444;margin-bottom:3mm}
-.back-identity{width:400pt;margin:1mm 0 2mm 145pt;border-collapse:collapse;font-size:9.5pt;line-height:1.25}
+.back-identity{width:100%;border-collapse:collapse;font-size:12pt;line-height:1;margin-bottom:3mm}
 .back-identity td{padding:0;vertical-align:top}
 .back-identity td:last-child{font-weight:bold}
 .back-identity .label{width:115pt}.back-identity .separator{width:10pt}
@@ -87,14 +94,14 @@ table.nilai th{background:rgba(7,91,159,.10);color:#075B9F;font-size:11pt;letter
 table.nilai td.num,table.nilai th.num{text-align:center;width:12mm}
 table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
 .score-columns{width:100%;border-collapse:collapse}.score-columns>tbody>tr>td{width:49%;vertical-align:top;padding:0}.score-columns>tbody>tr>td.score-gap{width:2%}
-.official-group,.official-indicators{width:100%;border-collapse:collapse;font-size:8pt;line-height:1}
+.official-group,.official-indicators{width:100%;border-collapse:collapse;font-size:9pt;line-height:1}
 .official-group th,.official-group td,.official-indicators th,.official-indicators td{border:1px solid #9aa7b8;padding:1mm 1.5mm}
 .official-group th,.official-indicators th{background:#075B9F;color:#ffffff}
 .official-group td:first-child,.official-group td:nth-child(3),.official-indicators td:first-child{text-align:center}
 .official-final{margin:2.5mm 0;text-align:left;font-size:10pt;line-height:1.3}
 .official-final .tag{background:#075B9F;color:#ffffff;font-weight:bold;padding:1pt 8pt}
 .official-final .note{font-size:8pt;font-style:italic}
-.official-indicators{font-size:7pt}
+.official-indicators{font-size:8pt}
 .contacts{position:absolute;top:79%;left:22%;width:42%;font-family:DejaVu Sans,sans-serif;font-size:7.5pt;line-height:1.1}
 .contacts table{width:100%;border-collapse:collapse}
 .contacts td{vertical-align:top;padding:0 0 1.5mm}
@@ -111,6 +118,7 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
 
         @if($official)<!-- Identitas instansi sudah tercetak pada latar asli; jangan ditimpa. --><div class="official-number">Nomor: {{ $certificate->number ?: '(diisi manual saat penerbitan)' }}</div>@endif
         <div class="declaration">Kepala Dinas Komunikasi, Informatika dan Statistik Kota Banjarmasin. Dengan ini menerangkan bahwa</div>
+        <div class="participant-content">
         <table class="identity-rows">
             <tr><td class="label">Nama</td><td class="separator">:</td><td><b>{{ $certificate->participant_name }}</b></td></tr>
             <tr><td class="label">NIS/NIM/NPM</td><td class="separator">:</td><td>{{ $certificate->participant_student_id }}</td></tr>
@@ -122,14 +130,17 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
             Telah mengikuti dan menyelesaikan Praktik Kerja Lapangan (PKL)/Magang pada <b>{{ $certificate->participant_unit }}</b>,
             periode <b>{{ $period }}</b> dengan hasil <b>{{ $certificate->evaluation_predicate ?? '-' }}</b>.
         </div>
+        </div>
         <div class="contacts"><table>
             <tr><td class="icon"><img src="{{ $embedImage(public_path('assets/certificates/contact-location.png')) }}" alt="contact-location.png"></td><td>Jalan RE. Martadinata No. 1 Gedung B Lantai Dasar Banjarmasin Kode Pos 70111</td></tr>
             <tr><td class="icon"><img src="{{ $embedImage(public_path('assets/certificates/contact-globe.png')) }}" alt="contact-globe.png"></td><td>diskominfotik.banjarmasinkota.go.id</td></tr>
             <tr><td class="icon"><img src="{{ $embedImage(public_path('assets/certificates/contact-envelope.png')) }}" alt="contact-envelope.png"></td><td>diskominfotik@banjarmasin.go.id</td></tr>
         </table></div>
 
-        <div class="sign-role">Banjarmasin, {{ $fmt($certificate->document_date) }}<br>{{ $signatory['title'] }}</div>
-        <div class="sign-qr"></div>
+        <div class="sign-role">
+            <div class="barcode-reserved">@if($qrPng)<img class="qr" src="{{ $qrPng }}" alt="QR verifikasi">@endif</div>
+            <div class="sign-title">Banjarmasin, {{ $fmt($certificate->document_date) }}<br>{{ $signatory['title'] }}</div>
+        </div>
         <div class="sign-name">
             <span class="nm">{{ $signatory['name'] }}</span>
             @if($signatory['nip'])<br>NIP. {{ $signatory['nip'] }}@endif
