@@ -78,8 +78,11 @@ body{font-family:Helvetica,sans-serif;color:#1f2937}
 /* approved completion typography: font-size: 17px */
 .sign-role,.sign-name{position:absolute;left:520pt;width:260pt;text-align:center;font-size:10pt;line-height:1.3}
 .sign-role{top:397pt}
-.sign-qr{position:absolute;top:429pt;left:615pt;width:70pt;height:70pt}
-.sign-name{top:506pt}
+/* Ruang QR menggantikan tanda tangan: kosong saat URL verifikasi belum diisi,
+   terisi QR 75pt (ukuran resmi) saat aktif — di antara jabatan dan nama seperti contoh resmi. */
+.barcode-reserved{height:92pt;text-align:center}
+.barcode-reserved img{width:75pt;height:75pt;margin-top:8pt}
+.sign-name{top:529pt}
 .sign-name .nm{font-weight:bold;text-decoration:underline;color:#0f172a;white-space:nowrap}
 
 /* ===== Halaman 2: lampiran nilai ===== */
@@ -142,8 +145,8 @@ table.nilai tr.total td{font-weight:bold;background:rgba(7,91,159,.06)}
         </table></div>
 
         <div class="sign-role">
-            <div class="barcode-reserved">@if($qrPng)<img class="qr" src="{{ $qrPng }}" alt="QR verifikasi">@endif</div>
             <div class="sign-title">Banjarmasin, {{ $fmt($certificate->document_date) }}<br>{{ $signatory['title'] }}</div>
+            <div class="barcode-reserved">@if($qrPng)<img class="qr" src="{{ $qrPng }}" alt="QR verifikasi">@endif</div>
         </div>
         <div class="sign-name">
             <span class="nm">{{ $signatory['name'] }}</span>

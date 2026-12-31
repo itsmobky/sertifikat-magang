@@ -25,7 +25,7 @@ class VerificationQrTest extends TestCase
         @$dom->loadHTML($html);
         $xpath = new \DOMXPath($dom);
         $this->assertSame(1, $xpath->query('//img[@class="qr"]')->length);
-        $this->assertSame(1, $xpath->query('//div[@class="barcode-reserved"]/following-sibling::div[@class="sign-title"]')->length);
+        $this->assertSame(1, $xpath->query('//div[@class="sign-title"]/following-sibling::div[@class="barcode-reserved"]')->length);
     }
 
     public function test_settings_authorization_and_safe_unset(): void

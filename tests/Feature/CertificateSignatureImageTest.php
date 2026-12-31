@@ -86,4 +86,18 @@ class CertificateSignatureImageTest extends TestCase
         $this->assertSame('Terbit',$c->fresh()->status);
         $this->assertNull($c->fresh()->signature_image);
     }
+
+    public function test_signature_zone_geometry_follows_official_proportions(): void
+    {
+        // Zona tanda tangan/QR proporsional mengikuti contoh resmi (erico):
+        // tanggal+jabatan di atas, ruang QR ~92pt di antara jabatan dan nama,
+        // nama+NIP turun memakai clearance bawah yang menganggur.
+        $c = $this->make();
+        $html = view('certificates.pdf', ['certificate'=>$c])->render();
+        $this->assertStringContainsString('.sign-role{top:397pt}', $html);
+        $this->assertStringContainsString('.barcode-reserved{height:92pt', $html);
+        $this->assertStringContainsString('.sign-name{top:529pt}', $html);
+        $this->assertStringNotContainsString('.sign-name{top:506pt}', $html);
+        $this->assertStringNotContainsString('.sign-qr{', $html); // kelas mati yang tak pernah match DOM
+    }
 }
