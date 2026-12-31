@@ -96,7 +96,7 @@ class CertificateSignatureImageTest extends TestCase
         $html = view('certificates.pdf', ['certificate'=>$c])->render();
         $this->assertStringContainsString('.sign-role{top:397pt}', $html);
         $this->assertStringContainsString('.barcode-reserved{height:92pt', $html);
-        $this->assertStringContainsString('.sign-name{top:529pt}', $html);
+        $this->assertStringContainsString('.sign-name{top:537pt}', $html);
         $this->assertStringNotContainsString('.sign-name{top:506pt}', $html);
         $this->assertStringNotContainsString('.sign-qr{', $html); // kelas mati yang tak pernah match DOM
     }

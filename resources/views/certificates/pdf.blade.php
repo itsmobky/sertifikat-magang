@@ -82,7 +82,7 @@ body{font-family:Helvetica,sans-serif;color:#1f2937}
    terisi QR 75pt (ukuran resmi) saat aktif — di antara jabatan dan nama seperti contoh resmi. */
 .barcode-reserved{height:92pt;text-align:center}
 .barcode-reserved img{width:75pt;height:75pt;margin-top:8pt}
-.sign-name{top:529pt}
+.sign-name{top:537pt}
 .sign-name .nm{font-weight:bold;text-decoration:underline;color:#0f172a;white-space:nowrap}
 
 /* ===== Halaman 2: lampiran nilai ===== */
